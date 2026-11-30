@@ -16,9 +16,11 @@ T1\ :sup:`4`, and never 1 or 0. So the script uses
 .. code-block:: python
 
    Hbar = bch(H, T1 + T2, order=3)
+   # [[[[H, T1], T1], T1], T1], i.e. run(comm(comm(comm(comm(H, T1), T1), T1), T1)).
+   # Applying run after each commutator gives the same result about 100x faster.
    c4 = H
-   for k in range(4):
-       c4 = run(comm(c4, T1))                    # [[[[H, T1], T1], T1], T1]
+   for _ in range(4):
+       c4 = run(comm(c4, T1))
    r2 = simplify(projection(2, Hbar) + projection(2, c4).scale(Fraction(1, 24)))
 
 The single extra term is the familiar t\ :sub:`i`\ :sup:`c` t\ :sub:`j`\ :sup:`d`

@@ -25,8 +25,10 @@ CHECKS = []  # (label, ALQEMI value, reference value)
 # ---- 1. Spin-orbital CCSD (as in tutorial 4) --------------------------------------
 H, T1, T2 = hamiltonian(), cluster(1), cluster(2)
 Hbar = bch(H, T1 + T2, order=3)
+# [[[[H, T1], T1], T1], T1], i.e. run(comm(comm(comm(comm(H, T1), T1), T1), T1)).
+# Applying run after each commutator gives the same result about 100x faster.
 c4 = H
-for k in range(4):
+for _ in range(4):
     c4 = run(comm(c4, T1))
 energy = vacuum_expectation(bch(H, T1 + T2, order=2))
 r1 = projection(1, Hbar)
