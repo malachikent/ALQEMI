@@ -122,7 +122,6 @@
 ## Next step
 Import the repo on readthedocs.org (user). Then choose Step 16. Candidates found while
 writing the tutorials (details in DESIGN_DECISIONS.md, Step 15):
-- `bch(H, T1 + T2, order=4)` takes about 19 minutes (tutorials use order 3 + T1^4).
 - No public product of two expressions; brackets don't freshen dummies that clash
   with the other operand's free indices (`comm(bch(...), excitation(2))` raises).
 - Spin-integrated output prints some amplitudes in non-canonical index order (t^{aA}_{Ij}).

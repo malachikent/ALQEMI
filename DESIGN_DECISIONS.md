@@ -573,6 +573,12 @@ Settled with the user (2026-11-24), from their hand-written UHF CC/CP code:
   PRIVATE scratchpad only; never committed. Any discrepancy is reported to the user.
 
 ## Candidates (not scheduled)
+- Not pursued (user, 2026-11-30): BCH performance at high order. ALQEMI needs at most
+  CCSDT. Building only the nested commutators whose lowest excitation level is <= 3
+  (14 pieces; at order 4 only T1^4 and T1^3 T2) derives CCSDT energy, singles, doubles
+  and triples (393 terms) in about 19 s; plain bch(H, T1+T2+T3, order=3) ran for days
+  without finishing its second commutator. The fingerprint-refinement and
+  projection-aware-truncation entries below are kept for reference only.
 - `adjoint(x)` for unitary CC: reverse and adjoint every operator string, keep real
   tensors as they are, so T2^dagger = 1/4 sum t^{ab}_{ij} a+_i a+_j a_b a_a uses the
   SAME tensor as T2. (`tensor_operator` cannot express this: it pairs upper tensor
