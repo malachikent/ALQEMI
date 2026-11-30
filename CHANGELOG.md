@@ -10,6 +10,8 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
 ### Added
 - User documentation on ReadTheDocs (https://alqemi.readthedocs.io/): getting started,
   a one-page cheatsheet, a ten-page user guide whose examples run as doctests, and seven
@@ -17,9 +19,15 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
   tutorials are runnable scripts checked against Psi4 and PySCF.
 - CI `docs` job: runs every tutorial with Psi4 and PySCF and builds the site with
   warnings as errors.
+- README: summary, installation and basic use.
 
 ### Changed
 - License: MIT (the LICENSE file was empty; the metadata said LGPL-3.0-or-later).
+- The developer guide now lists the design's non-negotiables.
+
+### Removed
+- Unused files from the project template (placeholder READMEs, a conda helper
+  script, generic contributing and pull-request templates, `setup.cfg`).
 
 ## [0.5.0] - 2026-11-24
 
