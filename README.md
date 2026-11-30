@@ -113,8 +113,7 @@ to finish.
 
 ## License
 
-ALQEMI is released under the GNU Lesser General Public License v3.0 or later. See
-[LICENSE](LICENSE).
+ALQEMI is released under the MIT License. See [LICENSE](LICENSE).
 
 ### Copyright
 

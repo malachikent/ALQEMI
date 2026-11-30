@@ -10,7 +10,7 @@ readme = "README.md"
 authors = [
     { name = "Malachi Kent", email = "malachikent@gmail.com" }
 ]
-license = "LGPL-3.0-or-later"
+license = "MIT"
 license-files = ["LICENSE"]
 # See https://pypi.org/classifiers/
 classifiers = [

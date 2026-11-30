@@ -18,6 +18,9 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 - CI `docs` job: runs every tutorial with Psi4 and PySCF and builds the site with
   warnings as errors.
 
+### Changed
+- License: MIT (the LICENSE file was empty; the metadata said LGPL-3.0-or-later).
+
 ## [0.5.0] - 2026-11-24
 
 ### Added
