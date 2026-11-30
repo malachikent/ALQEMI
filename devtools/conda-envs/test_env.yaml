@@ -1,20 +1,9 @@
+# CI test environment (the CI job sets the Python version and the conda-forge channel).
 name: test
-channels:
-
-  - defaults
 dependencies:
-    # Base depends
   - python
   - pip
   - numpy
   - opt_einsum
-
-    # Testing
   - pytest
   - pytest-cov
-  - codecov
-
-    # Pip-only installs
-  #- pip:
-  #  - codecov
-
