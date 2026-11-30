@@ -4,15 +4,30 @@ Developer Guide
 Ground rules
 ------------
 
-ALQEMI's design is fixed in three files at the repository root:
+ALQEMI's design is fixed in two files at the repository root:
 
 * ``MATHEMATICAL_CONTRACT.md``: the mathematics and every convention. It is the
   source of truth. If code or tests disagree with it, the disagreement is resolved
   before anything else changes.
 * ``DESIGN_DECISIONS.md``: why each choice was made, what each step delivered, and
-  what is planned.
-* ``CLAUDE.md``: the short list of non-negotiables (no Wick's theorem, no SymPy,
-  rank reduction, never reorder toward normal order, ...).
+  what is planned. Docstrings cite its numbered decisions.
+
+The non-negotiables:
+
+* No Wick's theorem and no SymPy. Results are printed from ALQEMI's own objects.
+* Immutable objects and exact ``Fraction`` coefficients. An index's orbital space is
+  part of the ``Index``, never read from its name. Fresh dummies come from an
+  explicit ``IndexPool``; there is no global state.
+* Every expansion is an HJO identity, held as a ``Rule`` whose name cites the
+  equation number. A rule fires only if every bracket it creates is rank-reducing:
+  anticommute two odd-length strings, commute all other pairs. Anything else raises
+  ``UnsupportedBracket``; there are no partial expansions.
+* The pipeline is Linearize → IdentityExpand → DeltaEvaluate → Simplify. Elementary
+  anticommutators stay unevaluated until DeltaEvaluate, so deltas exist only from
+  stage 3 on.
+* Results are never reordered toward normal order. Simplify may swap adjacent
+  operators of the same kind (sign only), never a creator with an annihilator.
+* Tests check values against the matrix oracle, never expression trees.
 
 Running the tests
 -----------------
@@ -75,7 +90,7 @@ ALQEMI grows in numbered steps. Each step goes in this order:
    strengthened, or the miss is shown to change no result.
 3. **Commit** the spec and tests.
 4. **Implement** until the whole suite passes, and update ``docs/api.rst``,
-   ``CHANGELOG.md``, ``DESIGN_DECISIONS.md`` and ``docs/progress.md``.
+   ``CHANGELOG.md`` and ``DESIGN_DECISIONS.md``.
 5. **Release** once CI is green. Rename "Unreleased" in the CHANGELOG, tag
    ``vX.Y.Z`` on ``main``, and publish a GitHub release. versioningit reads the
    version from the tag.

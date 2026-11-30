@@ -131,3 +131,7 @@ docs/autosummary/
 
 # Psi4 timing file, written to the working directory
 timer.dat
+
+# Personal development notes (kept locally, not published)
+CLAUDE.md
+docs/progress.md

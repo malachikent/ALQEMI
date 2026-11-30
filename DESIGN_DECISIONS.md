@@ -1,6 +1,6 @@
 # ALQEMI v3 — Design Decisions
 
-Status key: SETTLED = agreed, copy into CLAUDE.md. OPEN = needs a decision.
+Status key: SETTLED = agreed. OPEN = needs a decision.
 Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this project).
 
 ## SETTLED (2026-10-22)
@@ -350,7 +350,7 @@ cluster) are always even/even and reduce fully. If we ever need them, add a fall
 "expand by definition" rule from (1.8.1)/(1.8.2), tried only after every library rule
 fails and marked as non-reducing in the trace. Also decide a tie-break between partial
 routes (e.g. 1.8.8a vs 1.8.8b). It would be a new rule beyond the current library, so
-CLAUDE.md would need updating too.
+the rule list in the developer guide would need updating too.
 
 ## Deferred: free general indices in projections (not planned; revisit for EPT/CPT)
 Propagator methods (electron-propagator theory, cluster perturbation theory) project
