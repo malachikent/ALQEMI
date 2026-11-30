@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # https://packaging.python.org/en/latest/specifications/declaring-project-metadata/
 [project]
 name = "alqemi"
-description = "This is a package for Automated Logic for Quantum Expression, Manipulation, and Implementation"
+description = "Second-quantized equations (coupled cluster and more) from HJO commutator identities, printed as LaTeX or numpy code"
 dynamic = ["version"]
 readme = "README.md"
 authors = [
