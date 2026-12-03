@@ -590,7 +590,7 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   at the double commutator, which is not zero. Corrected.
 
 ## Step 18 (2026-12-03): ionization and attachment operators (spin-orbital)
-- Spec + tests: `alqemi/tests/test_step18_ionization.py` (85 checks, spec in its
+- Spec + tests: `alqemi/tests/test_step18_ionization.py` (82 checks, spec in its
   docstring). Step 7's PUBLIC_API gains ionization, attachment, ionization_operator,
   attachment_operator. UHF spin blocks for odd electron counts are Step 18b.
 - Proposed (for the user's review): states ionization(n) / attachment(n) (free
