@@ -114,7 +114,12 @@ class BracketKind(Enum):
 
 @dataclass(frozen=True)
 class Bracket:
-    """[left, right] (COMM) or [left, right]_+ (ACOMM) of two expressions, unexpanded."""
+    """[left, right] (COMM) or [left, right]_+ (ACOMM) of two expressions, unexpanded.
+
+    A summed index of one operand whose name is a free index name of the other is
+    renamed to a fresh numbered name, so the bracket never shadows (Step 17). Free
+    indices never change; operands without such a clash are stored unchanged.
+    """
 
     kind: BracketKind
     left: Expr
@@ -123,8 +128,9 @@ class Bracket:
     def __post_init__(self) -> None:
         if not isinstance(self.kind, BracketKind):
             raise TypeError(f"Bracket kind must be a BracketKind, got {self.kind!r}")
-        object.__setattr__(self, "left", as_expr(self.left))
-        object.__setattr__(self, "right", as_expr(self.right))
+        left, right = _unshadow(as_expr(self.left), as_expr(self.right))
+        object.__setattr__(self, "left", left)
+        object.__setattr__(self, "right", right)
 
     @property
     def free_indices(self) -> FrozenSet[Index]:
@@ -391,6 +397,23 @@ def freshen_dummies(
             avoid.add(new.name)
             mapping[ix] = new
     return target.rename(mapping) if mapping else target
+
+
+def _unshadow(left: Expr, right: Expr) -> Tuple[Expr, Expr]:
+    """Bracket operands with dummies renamed where they clash with the other's free names."""
+    left_free = {ix.name for ix in left.free_indices}
+    right_free = {ix.name for ix in right.free_indices}
+    if not left_free and not right_free:
+        return left, right
+    avoid = {n for t in left.terms + right.terms for n in t._all_names()}
+    pool = IndexPool()
+
+    def fresh(expr: Expr, clash: Set[str]) -> Expr:
+        if not clash or not any(t._bound_names() & clash for t in expr.terms):
+            return expr
+        return Expr(tuple(freshen_dummies(t, clash, avoid, pool) for t in expr.terms))
+
+    return fresh(left, right_free), fresh(right, left_free)
 
 
 def multiply_terms(left: Term, right: Term, pool: IndexPool) -> Term:

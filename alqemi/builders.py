@@ -166,14 +166,21 @@ def _normal_order(ops: List[Op]) -> Tuple[List[Op], int]:
 # ---- excitations ----------------------------------------------------------------------
 _EXCITATION_VIRT = "abcdefg"
 _EXCITATION_OCC = "ijklmno"
+_KET_VIRT = "def"  # ket names, for <mu| ... |nu> with both sides excited (decision 17)
+_KET_OCC = "lmn"
 
 
-def excitation(n: int) -> Expr:
-    """tau_mu of rank n with free indices: a+_a a+_b .. a_j a_i (coefficient 1)."""
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= len(_EXCITATION_OCC):
-        raise ValueError(f"excitation rank must be an integer from 1 to 7, got {n!r}")
-    virt = [Index(x, V) for x in _EXCITATION_VIRT[:n]]
-    occ = [Index(x, O) for x in _EXCITATION_OCC[:n]]
+def excitation(n: int, *, ket: bool = False) -> Expr:
+    """tau_mu of rank n with free indices: a+_a a+_b .. a_j a_i (coefficient 1).
+
+    ket=True names them d, e, f / l, m, n (rank at most 3), so tau_nu can stand next
+    to a bra's a, b, c / i, j, k, e.g. in <mu| [A, tau_nu] |HF>.
+    """
+    virt_names, occ_names = (_KET_VIRT, _KET_OCC) if ket else (_EXCITATION_VIRT, _EXCITATION_OCC)
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= len(occ_names):
+        raise ValueError(f"excitation rank must be an integer from 1 to {len(occ_names)}, got {n!r}")
+    virt = [Index(x, V) for x in virt_names[:n]]
+    occ = [Index(x, O) for x in occ_names[:n]]
     ops = [cre(x) for x in virt] + [ann(x) for x in reversed(occ)]
     return Expr((Term(1, (), (OpString(tuple(ops)),)),))
 

@@ -16,7 +16,18 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
   Its CCSD equations match F. Pawlowski's spin-orbital and UHF tables.
 - `einsum_code` reads x from a separate integrals object, `mopris.g_<block>`.
 
+- `projection(bra, A, ket=0)`: right and two-sided projections, <HF|A|mu_n>
+  (`projection(0, A, n)`, e.g. the eta vector) and <mu_m|A|nu_n>
+  (`projection(m, A, n)`), a block of the matrix. With both sides excited the ket's
+  free indices are d, e, f / l, m, n. Checked against F. Pawlowski's Tables 4-7.
+- `excitation(n, ket=True)`: tau_nu with the ket names, e.g. for
+  <mu| [A, tau_nu] |HF>.
+
 ### Changed
+- Brackets rename an operand's summed indices that clash with the other operand's
+  free indices, so `comm(bch(H, T), excitation(2))` works (it used to raise).
+- User guide: a one-body operator's BCH series ends at the double commutator, which
+  is not zero (the page said it ended at the single commutator).
 - `fock_operator()` is now `one_electron_operator(name="f")`; output unchanged.
 
 ## [0.6.0] - 2026-11-30

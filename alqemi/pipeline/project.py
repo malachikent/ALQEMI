@@ -1,4 +1,4 @@
-"""Fermi-vacuum projections: <HF| X |HF> and <mu_n| X |HF>, without Wick's theorem.
+"""Fermi-vacuum projections: <HF| A |HF>, <mu| A |HF>, <HF| A |nu>, <mu| A |nu>; no Wick.
 
 |mu> = tau_mu |HF> and <mu| = <HF| tau_mu^dagger (HJO's CC notation), so every
 projection is a vacuum expectation value. It is evaluated in four steps:
@@ -63,22 +63,48 @@ def vacuum_expectation(x) -> Expr:
     return simplify(Expr(tuple(done)))
 
 
-def projection(n: int, x) -> Expr:
-    """``<mu_n| x |HF> = <HF| tau_mu^dagger x |HF>``; n = 0 gives ``<HF| x |HF>``.
+def projection(bra: int, x, ket: int = 0) -> Expr:
+    """``<mu_bra| x |nu_ket> = <HF| tau_mu^dagger x tau_nu |HF>``; rank 0 is ``|HF>``.
 
-    The result's free indices are those of ``excitation(n)``. Raises ValueError if a
-    free index of ``x`` has one of their names.
+    ``projection(n, x)`` is ``<mu_n| x |HF>``, ``projection(0, x, n)`` is
+    ``<HF| x |mu_n>``. The result is a block of the matrix: its free indices are those
+    of the bra and ket excitations. The ket is named like the bra (a, b / i, j) when
+    the bra is ``|HF>``, else d, e, f / l, m, n, and then both ranks are at most 3
+    (decision 17).
+    Raises ValueError for a bad rank or a free index of x with one of those names.
     """
-    if n == 0:
+    bra, ket = _rank(bra, "bra"), _rank(ket, "ket")
+    if bra == 0 and ket == 0:
         return vacuum_expectation(x)
-    (tau,) = excitation(n).terms  # validates n
-    (string,) = tau.factors
-    dagger = OpString(tuple(op.adjoint() for op in reversed(string)))
+    if bra and ket and max(bra, ket) > 3:
+        raise ValueError(f"with both sides excited each rank is at most 3, got {bra} and {ket}")
     xe = as_expr(x)
-    clash = {ix.name for ix in tau.free_indices} & {ix.name for ix in xe.free_indices}
+    taken = set()
+    left: Optional[Expr] = None
+    if bra:
+        (tau,) = excitation(bra).terms
+        (string,) = tau.factors
+        left = as_expr(OpString(tuple(op.adjoint() for op in reversed(string))))
+        taken |= {ix.name for ix in tau.free_indices}
+    right = excitation(ket, ket=bra > 0) if ket else None
+    if right is not None:
+        taken |= {ix.name for ix in right.free_indices}
+    clash = taken & {ix.name for ix in xe.free_indices}
     if clash:
         raise ValueError(f"free indices {sorted(clash)} of x clash with the projection's own")
-    return vacuum_expectation(multiply(as_expr(dagger), xe, IndexPool()))
+    pool = IndexPool()
+    if left is not None:
+        xe = multiply(left, xe, pool)
+    if right is not None:
+        xe = multiply(xe, right, pool)
+    return vacuum_expectation(xe)
+
+
+def _rank(n, side: str) -> int:
+    top = len("ijklmno")  # excitation(n) names at most 7 of each
+    if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= top:
+        raise ValueError(f"{side} rank must be an integer from 0 to {top}, got {n!r}")
+    return n
 
 
 # ---- internals --------------------------------------------------------------------

@@ -195,11 +195,16 @@ class TestDummies:
         out = lin(comm(arg, cre(R)))
         assert [t.summed for t in out.terms] == [{k}, {k}]
 
-    def test_capture_is_impossible(self):
+    def test_capture_is_impossible(self, fock):
         # [sum_k A_k, delta_kS B]: k is free on the right. Pulling the sum out
-        # would capture it, so Step 2's no-shadowing check rejects the input.
-        with pytest.raises(ValueError):
-            lin(comm(T(E(R, k), summed=[k]), T(E(M, N), scalars=[Delta(k, S)])))
+        # would capture it. Since Step 17 (user-approved) the bracket renames the
+        # left operand's dummy k instead of rejecting the input; the free k stays.
+        x = comm(T(E(R, k), summed=[k]), T(E(M, N), scalars=[Delta(k, S)]))
+        out = lin(x)
+        (term,) = out.terms
+        assert k in term.free_indices and k not in term.summed
+        assert len(term.summed) == 1
+        assert mismatch(fock, out, x) is None
 
     def test_pool_is_used_not_global(self):
         pool = IndexPool()

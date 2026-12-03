@@ -92,7 +92,7 @@ Operators
    * - ``cluster(n)``
      - T\ :sub:`n` with amplitudes ``t``
    * - ``excitation(n)``
-     - τ\ :sub:`μ` = a†\ :sub:`a` a†\ :sub:`b` a\ :sub:`j` a\ :sub:`i` (free indices)
+     - τ\ :sub:`μ` = a†\ :sub:`a` a†\ :sub:`b` a\ :sub:`j` a\ :sub:`i` (free indices); ``ket=True``: d, e / l, m
    * - ``deexcitation(n)``
      - Λ\ :sub:`n` with amplitudes ``l``
    * - ``normal_ordered=True``, ``pool=``
@@ -113,6 +113,8 @@ Equations
      - ⟨HF\| x \|HF⟩
    * - ``projection(n, x)``
      - ⟨μ\ :sub:`n`\ \| x \|HF⟩; free indices a, b, ..., i, j, ...
+   * - ``projection(0, x, n)``, ``projection(m, x, n)``
+     - ⟨HF\| x \|μ\ :sub:`n`⟩ (η); ⟨μ\ :sub:`m`\| x \|ν\ :sub:`n`⟩, ket indices d, e, f / l, m, n
    * - ``spin_integrate(x)``
      - dict of spin blocks: ``""``, ``"OV"``/``"ov"``, ``"OOVV"``/``"OoVv"``/``"oovv"``
 

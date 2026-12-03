@@ -30,8 +30,49 @@ i, j, .... Together they give energies and residuals:
 >>> print(projection(1, bch(H, T1, order=1)))
 f^{a}_{i} + Σ_{b} f^{a}_{b} t^{b}_{i} - Σ_{j} f^{j}_{i} t^{a}_{j} - Σ_{b,j} t^{b}_{j} v^{ja}_{ib}
 
-The free indices of a projection are always named a, b, ..., i, j, .... A free index of
-``x`` with one of those names is an error, so a projection never silently renames.
+A free index of ``x`` with one of the projection's own names is an error, so a
+projection never silently renames.
+
+Right and two-sided projections
+-------------------------------
+
+``projection(bra, A, ket)`` is ⟨μ\ :sub:`bra`\|A\|ν\ :sub:`ket`⟩ for any operator A;
+rank 0 is \|HF⟩ and ``ket`` defaults to 0. The result is a *block* of the matrix: an
+expression whose free indices run over all determinants of the two ranks.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 30 40
+
+   * - Call
+     - Meaning
+     - Usual name (A = e\ :sup:`-T` X e\ :sup:`T`)
+   * - ``projection(n, A)``
+     - ⟨μ\ :sub:`n`\|A\|HF⟩
+     - ξ vector, amplitude equations
+   * - ``projection(0, A, n)``
+     - ⟨HF\|A\|μ\ :sub:`n`⟩
+     - η vector
+   * - ``projection(m, A, n)``
+     - ⟨μ\ :sub:`m`\|A\|ν\ :sub:`n`⟩
+     - a block of a Jacobian-type matrix
+
+The bra's free indices are a, b, c / i, j, k. The ket uses the same names when the bra
+is \|HF⟩, and d, e, f / l, m, n when both sides are excited (then each rank is at most
+3). ``excitation(n, ket=True)`` builds τ\ :sub:`ν` with the ket names, for brackets
+such as the property Jacobian ⟨μ\|[A, τ\ :sub:`ν`]\|HF⟩:
+
+>>> from alqemi import comm, excitation, one_electron_operator
+>>> T = cluster(1) + cluster(2)
+>>> Xbar = bch(one_electron_operator(), T, order=2)
+>>> print(projection(0, Xbar, 1))
+x^{i}_{a}
+>>> print(projection(1, comm(Xbar, excitation(1, ket=True))))
+δ_il x^{a}_{d} - δ_ad x^{l}_{i} - Σ_{b} δ_ad t^{b}_{i} x^{l}_{b} - Σ_{j} δ_il t^{a}_{j} x^{j}_{d}
+
+Multiplied on a vector of amplitudes R instead, the Jacobian needs no ket indices:
+``projection(1, comm(Xbar, cluster(1, name="r")))``. Two-sided blocks hold Kronecker
+deltas, which code generation does not support yet.
 
 How far to expand
 -----------------
@@ -67,8 +108,11 @@ fourth-order T1 term. The result is identical and takes seconds.
 Two facts worth knowing
 -----------------------
 
-* For a one-body operator U, [[U, T], T] = 0 when T contains only excitations. So
-  e\ :sup:`-T` U e\ :sup:`T` = U + [U, T] (``bch(U, T, order=1)``).
+* For a one-body operator U, each commutator with T contracts one of U's two
+  operators, so the series ends after the double commutator:
+  e\ :sup:`-T` U e\ :sup:`T` = U + [U, T] + ½[[U, T], T] (``bch(U, T, order=2)``).
+  The double commutator is not zero: ½⟨μ\ :sub:`1`\|[[U, T1], T1]\|HF⟩ =
+  −Σ t\ :sup:`a`\ :sub:`j` t\ :sup:`b`\ :sub:`i` u\ :sup:`j`\ :sub:`b`.
 * After the brackets are evaluated, ``vacuum_expectation`` drops every term whose
   operators cannot take \|HF⟩ back to itself (unbalanced occupations), before it
   reduces the rest. Terms that cannot reach rank n cost little.
