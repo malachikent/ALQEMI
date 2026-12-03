@@ -34,6 +34,7 @@ API Documentation
    alqemi.tensor_operator
    alqemi.fock_operator
    alqemi.fluctuation_potential
+   alqemi.one_electron_operator
    alqemi.hamiltonian
    alqemi.cluster
    alqemi.excitation

@@ -37,6 +37,7 @@ DEFAULT_INTEGRALS: Mapping[str, str] = {
     "f": "moeris.f_{block}",
     "h": "moeris.h_{block}",
     "v": "moeris.g_{block}",  # <pq||rs>, physicist's order
+    "x": "mopris.g_{block}",  # one-electron property integrals (Step 16)
 }
 
 _BACKENDS = {

@@ -85,6 +85,8 @@ Operators
      - Meaning
    * - ``hamiltonian(form="fock")``
      - H = F + Φ (``fock_operator()`` + ``fluctuation_potential()``); ``form="core"``: h + V
+   * - ``one_electron_operator()``
+     - X = Σ x\ :sup:`p`\ :sub:`q` a†\ :sub:`p` a\ :sub:`q`, a one-electron property (dipole, ...); code reads ``mopris.g_XY``
    * - ``tensor_operator("u", [Space.GENERAL], [Space.GENERAL])``
      - Σ u\ :sup:`p`\ :sub:`q` a†\ :sub:`p` a\ :sub:`q` (any rank, any spaces)
    * - ``cluster(n)``

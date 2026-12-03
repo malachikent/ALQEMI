@@ -10,6 +10,15 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 
 ## [Unreleased]
 
+### Added
+- `one_electron_operator(name="x", swap=Swap.SYMMETRIC)`: X = sum_pq x^p_q a+_p a_q,
+  a general one-electron property operator (dipole, ...), plain or normal ordered.
+  Its CCSD equations match F. Pawlowski's spin-orbital and UHF tables.
+- `einsum_code` reads x from a separate integrals object, `mopris.g_<block>`.
+
+### Changed
+- `fock_operator()` is now `one_electron_operator(name="f")`; output unchanged.
+
 ## [0.6.0] - 2026-11-30
 
 ### Added

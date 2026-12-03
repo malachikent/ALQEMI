@@ -28,6 +28,25 @@ splits the general indices into occupied and virtual blocks and adds the
 fully-contracted constants. You rarely need it: the bracket evaluation does not
 depend on normal order.
 
+One-electron operators
+----------------------
+
+``one_electron_operator()`` writes X = Σ\ :sub:`pq` x\ :sup:`p`\ :sub:`q` a†\ :sub:`p`
+a\ :sub:`q`, a general one-electron operator. Which property it is (a dipole component,
+...) is decided only by the integrals x\ :sub:`pq`; the derived equations are the same.
+
+>>> from alqemi import bch, cluster, one_electron_operator, projection
+>>> print(one_electron_operator())
+Σ_{p1,p2} x^{p1}_{p2} a†_p1 a_p2
+>>> print(projection(0, bch(one_electron_operator(), cluster(1), order=1)))
+Σ_{i} x^{i}_{i} + Σ_{a,i} t^{a}_{i} x^{i}_{a}
+
+x is symmetric by default (a real Hermitian operator). Use ``swap=Swap.ANTISYMMETRIC``
+for an imaginary Hermitian operator with the factor i taken out (angular momentum),
+and ``name=`` for a different tensor name. ``fock_operator()`` is
+``one_electron_operator(name="f")``. Generated code reads x from ``mopris.g_OO``,
+``mopris.g_OV``, ``mopris.g_VV`` (see :doc:`codegen`).
+
 Excitation operators
 --------------------
 

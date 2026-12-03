@@ -39,6 +39,7 @@ from alqemi.builders import (
     fluctuation_potential,
     fock_operator,
     hamiltonian,
+    one_electron_operator,
     tensor_operator,
 )
 
@@ -60,7 +61,7 @@ __all__ = [
     "UnsupportedBracket", "DanglingSum",
     # tensors and builders
     "Tensor", "Swap", "tensor_operator", "fock_operator", "fluctuation_potential",
-    "hamiltonian", "cluster",
+    "hamiltonian", "cluster", "one_electron_operator",
     # projections
     "excitation", "deexcitation", "vacuum_expectation", "projection", "bch",
     # code generation

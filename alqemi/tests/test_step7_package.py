@@ -131,7 +131,7 @@ def test_public_name_is_the_submodule_object(name):
         "Tensor": "alqemi.core.tensor", "Swap": "alqemi.core.tensor",
         "tensor_operator": "alqemi.builders", "fock_operator": "alqemi.builders",
         "fluctuation_potential": "alqemi.builders", "hamiltonian": "alqemi.builders",
-        "cluster": "alqemi.builders",
+        "cluster": "alqemi.builders", "one_electron_operator": "alqemi.builders",
         "excitation": "alqemi.builders", "deexcitation": "alqemi.builders",
         "vacuum_expectation": "alqemi.pipeline.project", "projection": "alqemi.pipeline.project",
         "bch": "alqemi.pipeline.bch",

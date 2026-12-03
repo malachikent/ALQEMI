@@ -63,16 +63,35 @@ def tensor_operator(
     return Expr((Term(coeff * sign, (tensor,), (OpString(tuple(ops)),), frozenset(up + low)),))
 
 
-def fock_operator(*, normal_ordered: bool = False, pool: Optional[IndexPool] = None) -> Expr:
-    """F = sum_pq f^{p}_{q} a+_p a_q; normal_ordered: its 4 normal-ordered blocks + sum_i f^{i}_{i}."""
+def one_electron_operator(
+    *,
+    name: str = "x",
+    swap: Swap = Swap.SYMMETRIC,
+    normal_ordered: bool = False,
+    pool: Optional[IndexPool] = None,
+) -> Expr:
+    """X = sum_pq x^{p}_{q} a+_p a_q, a general one-electron operator.
+
+    Which property X is (a dipole component, ...) is decided only by the integrals
+    x_pq. swap: SYMMETRIC for real Hermitian operators (default), ANTISYMMETRIC for
+    imaginary Hermitian ones with the factor i taken out, NONE for no symmetry.
+    normal_ordered: its 4 normal-ordered blocks + sum_i x^{i}_{i}; the same operator.
+    """
+    if not isinstance(swap, Swap):
+        raise TypeError(f"swap must be a Swap, got {swap!r}")
     pool = IndexPool() if pool is None else pool
     if not normal_ordered:
-        return tensor_operator("f", [G], [G], swap=Swap.SYMMETRIC, pool=pool)
+        return tensor_operator(name, [G], [G], swap=swap, pool=pool)
     out = Expr()
     for u, l in ((O, O), (O, V), (V, O), (V, V)):
-        out = out + tensor_operator("f", [u], [l], swap=Swap.SYMMETRIC, normal_ordered=True, pool=pool)
+        out = out + tensor_operator(name, [u], [l], swap=swap, normal_ordered=True, pool=pool)
     m = pool.fresh(O)
-    return out + Expr((Term(1, (Tensor("f", (m,), (m,), Swap.SYMMETRIC),), (), frozenset({m})),))
+    return out + Expr((Term(1, (Tensor(name, (m,), (m,), swap),), (), frozenset({m})),))
+
+
+def fock_operator(*, normal_ordered: bool = False, pool: Optional[IndexPool] = None) -> Expr:
+    """F = sum_pq f^{p}_{q} a+_p a_q: one_electron_operator(name="f")."""
+    return one_electron_operator(name="f", normal_ordered=normal_ordered, pool=pool)
 
 
 def fluctuation_potential(*, normal_ordered: bool = False, pool: Optional[IndexPool] = None) -> Expr:

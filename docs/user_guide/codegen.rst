@@ -79,6 +79,11 @@ def e(F, eri, T2):
 Other operators
 ---------------
 
+The one-electron operator x of ``one_electron_operator()`` is read from a second
+object, ``mopris`` (``mopris.g_OO``, ``mopris.g_OV``, ``mopris.g_VV``; UHF adds
+``g_oo``, ``g_ov``, ``g_vv``), since property integrals are usually kept apart from
+the ERIs. A function that needs both takes ``(moeris, mopris, ...)``.
+
 Any tensor can be an integral. To read a property operator ``u`` from ``moeris.u_OV``
 and so on, add ``"u": "moeris.u_{block}"`` to ``integrals``. The helper classes in
 :doc:`../tutorials/index` build such blocks from AO matrices.
