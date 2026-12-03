@@ -95,6 +95,15 @@ Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this 
     `mopris.g_<block>` by default, as the user's own code does: they are different
     integrals from the ERIs and usually a different object.
 
+17. **Right and two-sided projections extend `projection`.** `projection(bra, A, ket=0)`
+    = <mu_bra| A |nu_ket>; existing calls are unchanged. The result is a block of the
+    matrix (free indices), not a number. The ket's free indices are a, b, c / i, j, k
+    when the bra is |HF> (so the eta vector reads x^{i}_{a}, as references write it),
+    and d, e, f / l, m, n otherwise; with both sides excited each rank is at most 3.
+    `excitation(n, ket=True)` gives tau_nu with the ket names, for brackets such as
+    <mu| [A, tau_nu] |HF>. Chosen by the user over a new name (matrix_element,
+    matrix_block, braket), since "element" suggests a single number.
+
 ## Golden results (all verified by the oracle)
 (1.8.11), (1.8.12), (1.8.14), (1.8.15), (1.8.16), (1S.2.4). Property for later steps
 (HJO Exercise 1.2): [even string n, even string m] expands into strings of at most
@@ -561,6 +570,18 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - Plan agreed with the user: 16 X; 17 right and two-sided projections
   (<HF|A|mu>, <mu|A|nu>), checked against Pawlowski Tables 4-7; 18 ionization and
   attachment operators; 19 "how to build an operator" documentation.
+
+## Step 17 (2026-12-03): right and two-sided projections
+- Spec + tests: `alqemi/tests/test_step17_two_sided.py` (68 checks, spec in its
+  docstring). No new public names.
+- Brackets now rename an operand's dummies that clash with the other operand's free
+  indices (comm(bch(H, T), excitation(2)) used to raise). This contradicts Step 3's
+  test_capture_is_impossible, which expects a ValueError for
+  [sum_k A_k, delta_kS B]; that test is left unchanged until the user decides.
+- References: Pawlowski Tables 4-7 and UHF 7a. Table 6 <a_i|[X, R2]|HF> prints t_ij^ab;
+  the tests require R_ij^ab and check that the printed t gives a different value.
+- Validated against a throwaway prototype (not committed): 68/68 pass; planted bugs
+  (ket multiplied on the wrong side, ket always named d/l) are caught.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
