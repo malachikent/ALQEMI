@@ -33,12 +33,16 @@ from alqemi.printing.latex import latex
 from alqemi.pipeline.permute import PermutedTerm, expand_permutations, group_permutations
 from alqemi.rules.hjo import UnsupportedBracket
 from alqemi.builders import (
+    attachment,
+    attachment_operator,
     cluster,
     deexcitation,
     excitation,
     fluctuation_potential,
     fock_operator,
     hamiltonian,
+    ionization,
+    ionization_operator,
     one_electron_operator,
     tensor_operator,
 )
@@ -62,6 +66,7 @@ __all__ = [
     # tensors and builders
     "Tensor", "Swap", "tensor_operator", "fock_operator", "fluctuation_potential",
     "hamiltonian", "cluster", "one_electron_operator",
+    "ionization", "attachment", "ionization_operator", "attachment_operator",
     # projections
     "excitation", "deexcitation", "vacuum_expectation", "projection", "bch",
     # code generation

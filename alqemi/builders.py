@@ -174,13 +174,56 @@ def excitation(n: int, *, ket: bool = False) -> Expr:
     """tau_mu of rank n with free indices: a+_a a+_b .. a_j a_i (coefficient 1).
 
     ket=True names them d, e, f / l, m, n (rank at most 3), so tau_nu can stand next
-    to a bra's a, b, c / i, j, k, e.g. in <mu| [A, tau_nu] |HF>.
+    to a bra's a, b, c / i, j, k, e.g. in ``<mu| [A, tau_nu] |HF>``.
     """
+    top = len(_KET_OCC) if ket else len(_EXCITATION_OCC)
+    _check_rank(n, "excitation", top)
+    return _state(n, n, ket)
+
+
+def ionization(n: int, *, ket: bool = False) -> Expr:
+    """tau of an n-hole, (n-1)-particle state (N - 1 electrons), free indices.
+
+    n = 1: a_i; n = 2: a+_a a_j a_i; n = 3: a+_a a+_b a_k a_j a_i. ket=True names
+    them d, e / l, m, n. 1 <= n <= 3.
+    """
+    _check_rank(n, "ionization", 3)
+    return _state(n - 1, n, ket)
+
+
+def attachment(n: int, *, ket: bool = False) -> Expr:
+    """tau of an n-particle, (n-1)-hole state (N + 1 electrons), free indices.
+
+    n = 1: a+_a; n = 2: a+_a a+_b a_i; n = 3: a+_a a+_b a+_c a_j a_i. ket=True names
+    them d, e, f / l, m. 1 <= n <= 3.
+    """
+    _check_rank(n, "attachment", 3)
+    return _state(n, n - 1, ket)
+
+
+def ionization_operator(n: int, *, name: str = "r", pool: Optional[IndexPool] = None) -> Expr:
+    """R_n (IP) = (1/(n!(n-1)!)) sum r^{a..}_{i..} a+_a .. a_j a_i: n-1 virtual, n occupied."""
+    _check_rank(n, "ionization_operator")
+    return tensor_operator(name, [V] * (n - 1), [O] * n, pool=pool)
+
+
+def attachment_operator(n: int, *, name: str = "r", pool: Optional[IndexPool] = None) -> Expr:
+    """R_n (EA) = (1/(n!(n-1)!)) sum r^{ab..}_{i..} a+_a a+_b .. a_i: n virtual, n-1 occupied."""
+    _check_rank(n, "attachment_operator")
+    return tensor_operator(name, [V] * n, [O] * (n - 1), pool=pool)
+
+
+def _check_rank(n, what: str, top: Optional[int] = None) -> None:
+    if not isinstance(n, int) or isinstance(n, bool) or n < 1 or (top is not None and n > top):
+        span = f"from 1 to {top}" if top is not None else "of at least 1"
+        raise ValueError(f"{what} rank must be an integer {span}, got {n!r}")
+
+
+def _state(n_virt: int, n_occ: int, ket: bool) -> Expr:
+    """a+_a a+_b .. a_j a_i with free bra (a, b / i, j) or ket (d, e / l, m) names."""
     virt_names, occ_names = (_KET_VIRT, _KET_OCC) if ket else (_EXCITATION_VIRT, _EXCITATION_OCC)
-    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= len(occ_names):
-        raise ValueError(f"excitation rank must be an integer from 1 to {len(occ_names)}, got {n!r}")
-    virt = [Index(x, V) for x in virt_names[:n]]
-    occ = [Index(x, O) for x in occ_names[:n]]
+    virt = [Index(x, V) for x in virt_names[:n_virt]]
+    occ = [Index(x, O) for x in occ_names[:n_occ]]
     ops = [cre(x) for x in virt] + [ann(x) for x in reversed(occ)]
     return Expr((Term(1, (), (OpString(tuple(ops)),)),))
 

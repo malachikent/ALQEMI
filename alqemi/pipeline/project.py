@@ -63,48 +63,64 @@ def vacuum_expectation(x) -> Expr:
     return simplify(Expr(tuple(done)))
 
 
-def projection(bra: int, x, ket: int = 0) -> Expr:
-    """``<mu_bra| x |nu_ket> = <HF| tau_mu^dagger x tau_nu |HF>``; rank 0 is ``|HF>``.
+def projection(bra, x, ket=0) -> Expr:
+    """``<bra| x |ket> = <HF| tau_bra^dagger x tau_ket |HF>``; rank 0 is ``|HF>``.
 
-    ``projection(n, x)`` is ``<mu_n| x |HF>``, ``projection(0, x, n)`` is
-    ``<HF| x |mu_n>``. The result is a block of the matrix: its free indices are those
-    of the bra and ket excitations. The ket is named like the bra (a, b / i, j) when
-    the bra is ``|HF>``, else d, e, f / l, m, n, and then both ranks are at most 3
-    (decision 17).
-    Raises ValueError for a bad rank or a free index of x with one of those names.
+    ``bra`` and ``ket`` are excitation ranks (ints) or state operators (one operator
+    string, coefficient 1, free indices: ``excitation``, ``ionization``,
+    ``attachment`` or one written by hand). ``projection(n, x)`` is
+    ``<mu_n| x |HF>``, ``projection(0, x, n)`` is ``<HF| x |mu_n>``. The result is a
+    block of the matrix: its free indices are those of the bra and ket. An int ket
+    is named like the bra (a, b / i, j) when the bra is ``|HF>``, else d, e, f /
+    l, m, n, and then both int ranks are at most 3 (decision 17).
+    Raises ValueError for a bad bra or ket, bra and ket sharing a free name, or a
+    free index of x with one of their names.
     """
-    bra, ket = _rank(bra, "bra"), _rank(ket, "ket")
-    if bra == 0 and ket == 0:
-        return vacuum_expectation(x)
-    if bra and ket and max(bra, ket) > 3:
+    bra_string = _state_string(bra, "bra", ket_names=False)
+    ket_string = _state_string(ket, "ket", ket_names=bra_string is not None)
+    if isinstance(bra, int) and isinstance(ket, int) and bra and ket and max(bra, ket) > 3:
         raise ValueError(f"with both sides excited each rank is at most 3, got {bra} and {ket}")
+    if bra_string is None and ket_string is None:
+        return vacuum_expectation(x)
     xe = as_expr(x)
-    taken = set()
-    left: Optional[Expr] = None
-    if bra:
-        (tau,) = excitation(bra).terms
-        (string,) = tau.factors
-        left = as_expr(OpString(tuple(op.adjoint() for op in reversed(string))))
-        taken |= {ix.name for ix in tau.free_indices}
-    right = excitation(ket, ket=bra > 0) if ket else None
-    if right is not None:
-        taken |= {ix.name for ix in right.free_indices}
-    clash = taken & {ix.name for ix in xe.free_indices}
+    bra_names = {ix.name for ix in bra_string.indices} if bra_string is not None else set()
+    ket_names = {ix.name for ix in ket_string.indices} if ket_string is not None else set()
+    if bra_names & ket_names:
+        raise ValueError(f"bra and ket share free indices {sorted(bra_names & ket_names)}")
+    clash = (bra_names | ket_names) & {ix.name for ix in xe.free_indices}
     if clash:
         raise ValueError(f"free indices {sorted(clash)} of x clash with the projection's own")
     pool = IndexPool()
-    if left is not None:
-        xe = multiply(left, xe, pool)
-    if right is not None:
-        xe = multiply(xe, right, pool)
+    if bra_string is not None:
+        dagger = OpString(tuple(op.adjoint() for op in reversed(bra_string)))
+        xe = multiply(as_expr(dagger), xe, pool)
+    if ket_string is not None:
+        xe = multiply(xe, as_expr(ket_string), pool)
     return vacuum_expectation(xe)
 
 
-def _rank(n, side: str) -> int:
-    top = len("ijklmno")  # excitation(n) names at most 7 of each
-    if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= top:
-        raise ValueError(f"{side} rank must be an integer from 0 to {top}, got {n!r}")
-    return n
+def _state_string(state, side: str, *, ket_names: bool) -> Optional[OpString]:
+    """The operator string of a bra or ket (None for |HF>), validated."""
+    if isinstance(state, int) and not isinstance(state, bool):
+        top = len("ijklmno")  # excitation(n) names at most 7 of each
+        if not 0 <= state <= top:
+            raise ValueError(f"{side} rank must be an integer from 0 to {top}, got {state!r}")
+        if state == 0:
+            return None
+        if ket_names and state > 3:
+            raise ValueError(f"with both sides excited each rank is at most 3, got {state}")
+        (term,) = excitation(state, ket=ket_names).terms
+        return term.factors[0]
+    if not isinstance(state, Expr):
+        raise ValueError(f"{side} must be an int or a state operator, got {state!r}")
+    if len(state.terms) != 1:
+        raise ValueError(f"a {side} state is one term, got {len(state.terms)}")
+    (term,) = state.terms
+    if term.coeff != 1 or term.scalars or term.summed or len(term.factors) != 1 or not isinstance(
+        term.factors[0], OpString
+    ):
+        raise ValueError(f"a {side} state is one operator string with coefficient 1, got {term}")
+    return term.factors[0]
 
 
 # ---- internals --------------------------------------------------------------------

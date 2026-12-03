@@ -23,6 +23,13 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 - `excitation(n, ket=True)`: tau_nu with the ket names, e.g. for
   <mu| [A, tau_nu] |HF>.
 
+- Ionization and attachment (particle-number-changing) operators: states
+  `ionization(n)` and `attachment(n)` (N - 1 and N + 1 electrons, free indices) and
+  amplitude operators `ionization_operator(n)` and `attachment_operator(n)` for
+  EOM-IP/EA. `projection` accepts any state operator as its bra or ket. Checked
+  against F. Pawlowski's spin-orbital IP-CCSD tables and against the exact
+  N - 1 / N + 1 spectrum in complete spaces. Spin-orbital only for now.
+
 ### Changed
 - Brackets rename an operand's summed indices that clash with the other operand's
   free indices, so `comm(bch(H, T), excitation(2))` works (it used to raise).

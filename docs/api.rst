@@ -39,6 +39,10 @@ API Documentation
    alqemi.cluster
    alqemi.excitation
    alqemi.deexcitation
+   alqemi.ionization
+   alqemi.attachment
+   alqemi.ionization_operator
+   alqemi.attachment_operator
    alqemi.vacuum_expectation
    alqemi.projection
    alqemi.bch

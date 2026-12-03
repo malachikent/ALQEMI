@@ -95,6 +95,10 @@ Operators
      - τ\ :sub:`μ` = a†\ :sub:`a` a†\ :sub:`b` a\ :sub:`j` a\ :sub:`i` (free indices); ``ket=True``: d, e / l, m
    * - ``deexcitation(n)``
      - Λ\ :sub:`n` with amplitudes ``l``
+   * - ``ionization(n)``, ``attachment(n)``
+     - IP / EA states (N − 1 / N + 1 electrons): a\ :sub:`i`, a†\ :sub:`a` a\ :sub:`j` a\ :sub:`i`; a†\ :sub:`a`, a†\ :sub:`a` a†\ :sub:`b` a\ :sub:`i` (free indices)
+   * - ``ionization_operator(n)``, ``attachment_operator(n)``
+     - EOM-IP / EA amplitude operators R\ :sub:`n` with amplitudes ``r``
    * - ``normal_ordered=True``, ``pool=``
      - options of the builders above
 

@@ -74,6 +74,32 @@ Multiplied on a vector of amplitudes R instead, the Jacobian needs no ket indice
 ``projection(1, comm(Xbar, cluster(1, name="r")))``. Two-sided blocks hold Kronecker
 deltas, which code generation does not support yet.
 
+Ionization and attachment
+-------------------------
+
+Nothing in the algebra assumes that an operator keeps the number of electrons, so the
+same tools derive electron binding energies. ``ionization(n)`` and ``attachment(n)``
+build the states of N − 1 and N + 1 electrons (free indices, like ``excitation``);
+``ionization_operator(n)`` and ``attachment_operator(n)`` build the EOM amplitude
+operators R\ :sub:`n` (summed, like ``cluster``). Any of these states can be the bra
+or the ket of ``projection``:
+
+>>> from alqemi import attachment, ionization, ionization_operator
+>>> print(ionization(2))
+a†_a a_j a_i
+>>> print(attachment(2))
+a†_a a†_b a_i
+>>> print(ionization_operator(2))
+1/2 Σ_{a1,i1,i2} r^{a1}_{i1i2} a†_a1 a_i2 a_i1
+>>> R = ionization_operator(1) + ionization_operator(2)
+>>> print(projection(ionization(1), comm(H, R)))
+-Σ_{j} f^{j}_{i} r_{j} + Σ_{a,j} f^{j}_{a} r^{a}_{ij} - 1/2 Σ_{a,j,k} r^{a}_{jk} v^{jk}_{ia}
+
+With the similarity-transformed H̄ in place of H, ⟨μ\|[H̄, R]\|HF⟩ is the EOM-IP-CC
+σ vector. A state written by hand (one operator string with free indices) works the
+same way. A projection between different electron numbers is zero. Spin integration
+of these states (UHF) is not available yet.
+
 How far to expand
 -----------------
 
