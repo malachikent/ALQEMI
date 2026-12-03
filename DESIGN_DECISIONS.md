@@ -629,17 +629,21 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   bug that drops it goes unnoticed; it matters only for bare <mu|R>.
 - Code generation: spin amplitudes of unequal rank are "{name}{max rank}_{block}" (r1_O,
   r2_oOV); the index carrying sigma leads its group (r2_oOV[i,J,B]); IP/EA output
-  axes follow the key. Spin-orbital names stay r0_1, r1_2 (Step 11); renaming them
-  would change Step 11's and Step 18's tests, so it is the user's call.
+  axes follow the key. User (2026-12-03): spin-orbital names follow suit, r1 and r2
+  (were r0_1, r1_2); ranks that differ by more keep "{n_upper}_{n_lower}". Step 11's
+  test_unequal_ranks_name and Step 18's names were updated with the user's approval.
 - Checks: every block equals the spin-orbital value at its modes (IP and EA, ranks
   1-2, [H,R], [[H,T1],R], [[H,T2],R]); Pawlowski "IP-UHF-CCSD Equations" Tables 1-3
   (14 rows, as printed); EA has no reference and rests on the spin-orbital equality.
 - Step 18's placeholder test_spin_integration_is_step_18b (IP spin integration
-  raises) must go when this step is implemented; that needs the user's approval.
-- Private cross-check against the user's ip_uhf_com_functions.py (not in the repo;
-  the user says it is not fully tested): reported to the user, not used as a test.
+  raises) was deleted with the user's approval.
+- Private cross-check against the user's ip_uhf_com_functions.py (not in the repo):
+  44 of 50 functions agreed; 10 lines in 6 functions were wrong (wrong blocks, index
+  orders, signs). Patched in the user's file with their permission (each fix
+  commented); all 50 now agree. Not used as a test.
 - Validated on a throwaway prototype: all 37 pass; planted bugs (lead index not first
   in the amplitude axes; the last occupied index as lead) are caught.
+- Implemented (see git log; the next commit after 37448e3).
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add

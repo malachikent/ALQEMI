@@ -364,7 +364,11 @@ class TestOrientation:
         assert s2 == 'r -= np.einsum("ijab->ijab", s2, optimize=True)'
 
     def test_unequal_ranks_name(self):
-        assert '"a->a", s1_0' in operand_line(T(scalars=[Tensor("s", (a,), ())]))
+        # Step 18b (user, 2026-12-03): ranks that differ by one are named by the larger
+        # rank (s1, was s1_0); ranks that differ by more keep n_upper_n_lower.
+        assert '"a->a", s1,' in operand_line(T(scalars=[Tensor("s", (a,), ())]))
+        assert '"ija->ija", s2,' in operand_line(T(scalars=[Tensor("s", (a,), (i, j))]))
+        assert '"ij->ij", s0_2,' in operand_line(T(scalars=[Tensor("s", (), (i, j))]))
 
     def test_amplitude_template(self):
         line = operand_line(T(scalars=[t_([a, b], [i, j])]), amplitudes="{name}{rank}_amp")

@@ -31,11 +31,11 @@ electron is the first occupied (IP) or first virtual (EA) free index.
       (there is no sigma); and the Step 12 errors.
 
   alqemi/codegen/einsum.py
-    Amplitude names of a SPIN tensor whose ranks differ by one: rank max(n_upper,
-      n_lower), "{name}{rank}_{block}": r1_O, r2_OOV, r2_Oov, r2_oOV, r2_oov, r1_V,
-      r2_OVV, r2_oVv, r2_OvV, r2_ovv. Spin-orbital names stay Step 11's
-      "{name}{n_upper}_{n_lower}" (r0_1, r1_2): renaming them would change the
-      Step 11 and Step 18 tests, which is the user's call (open question).
+    Amplitude names: a tensor whose ranks differ by one has rank max(n_upper,
+      n_lower): r_i and r^{a} are r1, r^{a}_{ij} and r^{ab}_{i} are r2 (Step 11's
+      r0_1 / r1_2 renamed, user, 2026-12-03); with spin, "{name}{rank}_{block}":
+      r1_O, r2_OOV, r2_Oov, r2_oOV, r2_oov, r1_V, r2_OVV, r2_oVv, r2_OvV, r2_ovv.
+      Ranks that differ by more keep "{name}{n_upper}_{n_lower}".
     Axes of such a spin amplitude: occupied first; in its larger group the index
       carrying the net spin sigma comes first, the rest alpha first (with the
       permutation's sign). So r^{B}_{iJ} (sigma = beta) is r2_oOV[i,J,B] and
@@ -238,7 +238,7 @@ class TestErrors:
 class TestCodegen:
     def test_spin_orbital_names(self):
         src = einsum_code(projection(ionization(2), comm(H(), R_IP())), "s2")
-        assert signature(src) == "def s2(moeris, r0_1, r1_2):"  # Step 11, unchanged
+        assert signature(src) == "def s2(moeris, r1, r2):"
 
     def test_ip_names_and_output(self):
         blocks = spin_integrate(projection(ionization(2), comm(H(), R_IP())))
@@ -270,8 +270,8 @@ CASES = {
 def _so_names(model, kind):
     """Spin-orbital r1, r2 arrays (all modes) for IP or EA."""
     if kind == "ip":
-        return {"r0_1": _sub(model["r", 0, 1], "", "O", SO), "r1_2": _sub(model["r", 1, 2], "V", "OO", SO)}
-    return {"r1_0": _sub(model["r", 1, 0], "V", "", SO), "r2_1": _sub(model["r", 2, 1], "VV", "O", SO)}
+        return {"r1": _sub(model["r", 0, 1], "", "O", SO), "r2": _sub(model["r", 1, 2], "V", "OO", SO)}
+    return {"r1": _sub(model["r", 1, 0], "V", "", SO), "r2": _sub(model["r", 2, 1], "VV", "O", SO)}
 
 
 def _modes(key):

@@ -48,9 +48,8 @@ among N - 1 (N + 1) electrons.
     With H in place of H_bar, sigma_i = -f_ji r_j + f_ja r^a_ij - 1/2 <jk||ia> r^a_jk
     (the Stanton-Gauss IP singles with H_bar -> H).
 
-  Code generation: unchanged. An amplitude with unequal ranks is named
-    "{name}{n_upper}_{n_lower}" (Step 11), so r_i is r0_1, r^a_ij is r1_2.
-  spin_integrate: still ValueError for unequal ranks (UHF is Step 18b).
+  Code generation: unchanged. An amplitude whose ranks differ by one is named
+    by the larger rank (Step 18b; was r0_1, r1_2), so r_i is r1, r^a_ij is r2.
 
   Reference: F. Pawlowski, "IP-CCSD Commutators Obtained from Mathematica" (spin-
     orbital), Tables 1 and 2: all 15 nonzero rows, each a nested commutator of Phi
@@ -86,7 +85,6 @@ from alqemi.core.operators import OpString, ann, cre
 from alqemi.core.tensor import Swap, Tensor
 from alqemi.pipeline.bch import bch
 from alqemi.pipeline.project import projection
-from alqemi.pipeline.spin import spin_integrate
 from alqemi.tests.evaluate import TensorValues, evaluate, mismatch
 from alqemi.tests.oracle import FockSpace, commutator
 from alqemi.tests.test_step16_one_electron import call, occupied_first
@@ -376,17 +374,11 @@ def test_ip_singles_sigma_textbook():
     )
     r1 = vals.array("r", 0, 1, NONE)[SO["O"]]
     r2 = vals.array("r", 1, 2, NONE)[SO["V"], SO["O"], SO["O"]].transpose(1, 2, 0)  # [j,k,a]
-    got = call(src, {"moeris": moeris, "r0_1": r1, "r1_2": r2})
+    got = call(src, {"moeris": moeris, "r1": r1, "r2": r2})
     want = -np.einsum("ji,j->i", moeris.f_OO, r1)
     want += np.einsum("ja,ija->i", moeris.f_OV, r2)
     want -= 0.5 * np.einsum("jkia,jka->i", moeris.g_OOOV, r2)
     assert np.allclose(got, want)
-
-
-def test_spin_integration_is_step_18b():
-    out = projection(ionization(1), comm(hamiltonian(), ionization_operator(1)))
-    with pytest.raises(ValueError):
-        spin_integrate(out)
 
 
 # =========================================================================
@@ -486,5 +478,5 @@ def test_pawlowski_ip_ccsd_tables(row, ip_arrays):
     out = projection(ionization(rank), x)
     src = einsum_code(out, "row")
     A = ip_arrays
-    got = float(factor) * np.asarray(call(src, {"moeris": A.moeris, "t1": A.T1, "t2": A.T2, "r0_1": A.R1, "r1_2": A.R2}))
+    got = float(factor) * np.asarray(call(src, {"moeris": A.moeris, "t1": A.T1, "t2": A.T2, "r1": A.R1, "r2": A.R2}))
     assert np.allclose(got, reference(A))

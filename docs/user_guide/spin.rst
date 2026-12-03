@@ -37,9 +37,37 @@ Energies split the same way:
 >>> print(e[""])
 Σ_{I} f^{I}_{I} + Σ_{i} f^{i}_{i} - 1/2 Σ_{I,J} v^{IJ}_{IJ} - Σ_{I,i} v^{Ii}_{Ii} - 1/2 Σ_{i,j} v^{ij}_{ij} - 1/4 Σ_{A,B,I,J} t^{AB}_{IJ} v^{IJ}_{BA} - Σ_{A,I,a,i} t^{Aa}_{Ii} v^{Ii}_{aA} - 1/4 Σ_{a,b,i,j} t^{ab}_{ij} v^{ij}_{ba}
 
+Ionization and attachment
+-------------------------
+
+IP and EA equations have one free occupied (IP) or virtual (EA) index more than the
+other kind. That index carries the removed or added electron, with spin α or β; the
+remaining indices split as above. Block keys spell the free indices in their written
+order, occupied first, and the case gives the spin, so a β electron removed from an
+αα pair gives ``"oOV"`` (r\ :sup:`B`\ :sub:`iJ`):
+
+>>> from alqemi import comm, ionization, ionization_operator
+>>> R = ionization_operator(1) + ionization_operator(2)
+>>> list(spin_integrate(projection(ionization(1), comm(hamiltonian(), R))))
+['O', 'o']
+>>> blocks = spin_integrate(projection(ionization(2), comm(hamiltonian(), R)))
+>>> list(blocks)
+['OOV', 'Oov', 'oOV', 'oov']
+
+Both mixed blocks are needed: ``Oov`` removes an α electron and ``oOV`` a β one.
+Attachment gives ``"V"``/``"v"`` and ``"OVV"``/``"oVv"``/``"OvV"``/``"ovv"``.
+
 From blocks to code
 -------------------
 
 Generate one function per block, then solve the coupled equations. Amplitudes are
-named after their block: ``t1_OV``, ``t2_OoVv``. :doc:`../tutorials/05_uhf_ccsd`
+named after their block: ``t1_OV``, ``t2_OoVv``; IP and EA amplitudes are ``r1_O``,
+``r2_oOV``, ..., with the removed or added electron's index first
+(``r2_oOV[i,J,B]``), and an ``oOV`` residual is ``r[i,J,A]``:
+
+>>> from alqemi import einsum_code
+>>> print(einsum_code(blocks["oOV"], "sigma_oOV").splitlines()[3])
+def sigma_oOV(moeris, r1_o, r2_oOV, r2_oov):
+
+:doc:`../tutorials/05_uhf_ccsd`
 does this for UHF-CCSD and matches Psi4 and PySCF to 10\ :sup:`-10` E\ :sub:`h`.

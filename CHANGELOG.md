@@ -28,7 +28,11 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
   amplitude operators `ionization_operator(n)` and `attachment_operator(n)` for
   EOM-IP/EA. `projection` accepts any state operator as its bra or ket. Checked
   against F. Pawlowski's spin-orbital IP-CCSD tables and against the exact
-  N - 1 / N + 1 spectrum in complete spaces. Spin-orbital only for now.
+  N - 1 / N + 1 spectrum in complete spaces.
+- `spin_integrate` splits IP and EA equations into UHF spin blocks: IP O, o; OOV,
+  Oov, oOV, oov; EA V, v; OVV, oVv, OvV, ovv (written index order first, then the
+  case). `einsum_code` names their amplitudes r1_O, r2_oOV, ... (r2_oOV[i,J,B]).
+  Checked against F. Pawlowski's IP-UHF-CCSD tables.
 
 ### Changed
 - Brackets rename an operand's summed indices that clash with the other operand's
@@ -36,6 +40,8 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 - User guide: a one-body operator's BCH series ends at the double commutator, which
   is not zero (the page said it ended at the single commutator).
 - `fock_operator()` is now `one_electron_operator(name="f")`; output unchanged.
+- `einsum_code` names an amplitude whose ranks differ by one by its larger rank:
+  r_i is `r1` and r^a_ij is `r2` (they were `r0_1`, `r1_2`).
 
 ## [0.6.0] - 2026-11-30
 

@@ -18,6 +18,11 @@ are matched to the user's 21 UHF ERI blocks using antisymmetry, the swap symmetr
 and, for opposite-spin two-electron integrals, the REAL-orbital symmetry
 <pq|rs> = <rq|ps> (there <pq||rs> = <pq|rs>).
 
+Ionization and attachment (Step 18b): a tensor whose ranks differ by one has rank
+max(n_upper, n_lower): r_i is r1, r^{a}_{ij} is r2 (r1_O, r2_oOV with spin). With
+spin, the index carrying the removed or added electron's spin leads its group:
+r2_oOV[i,J,B] = r^{B}_{iJ}, and an oOV residual is r[i,J,A] (the block key's order).
+
 The module writes text and imports no numpy.
 """
 from __future__ import annotations
@@ -25,6 +30,7 @@ from __future__ import annotations
 import itertools
 import re
 import string
+from collections import Counter
 from fractions import Fraction
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
@@ -93,6 +99,14 @@ def einsum_code(
     if amplitudes is None:
         amplitudes = "{name}{rank}_{block}" if spinful else "{name}{rank}"
     output = sorted(free, key=lambda ix: (ix.space is not Space.OCC, _SPIN_RANK[ix.spin], ix.name))
+    if spinful:
+        occ = tuple(ix for ix in output if ix.space is Space.OCC)
+        virt = tuple(ix for ix in output if ix.space is Space.VIRT)
+        if len(occ) > len(virt):
+            occ, _ = _lead_first(occ, virt)
+        elif len(virt) > len(occ):
+            virt, _ = _lead_first(virt, occ)
+        output = list(occ + virt)
 
     objects: Set[str] = set()
     arguments: Set[str] = set()
@@ -123,6 +137,12 @@ def einsum_code(
             else:
                 upper, s_up = _occupied_first(s.upper)
                 lower, s_lo = _occupied_first(s.lower)
+                if spinful and len(upper) > len(lower):
+                    upper, s_lead = _lead_first(upper, lower)
+                    s_up *= s_lead
+                elif spinful and len(lower) > len(upper):
+                    lower, s_lead = _lead_first(lower, upper)
+                    s_lo *= s_lead
                 sign *= s_up * s_lo
                 axes, _ = _axes_order(upper + lower)  # storage order: no sign
                 arg = _amplitude_name(amplitudes, s, _block(axes))
@@ -168,6 +188,23 @@ def _occupied_first(indices: Sequence[Index]) -> Tuple[Tuple[Index, ...], int]:
     """Stable sort OCC before VIRT, then alpha before beta, with the permutation's parity."""
     order = sorted(range(len(indices)), key=lambda n: (indices[n].space is not Space.OCC, _SPIN_RANK[indices[n].spin]))
     return tuple(indices[n] for n in order), _parity(order)
+
+
+def _lead_first(group: Sequence[Index], other: Sequence[Index]) -> Tuple[Tuple[Index, ...], int]:
+    """Ionization/attachment (Step 18b): ``group`` has one index more than ``other``.
+
+    If their spins differ by exactly one spin sigma, the first index of ``group`` with
+    spin sigma moves to the front of the indices of its space, with the parity of
+    the move; otherwise ``group`` is unchanged.
+    """
+    extra = Counter(ix.spin for ix in group) - Counter(ix.spin for ix in other)
+    if sum(extra.values()) != 1 or Counter(ix.spin for ix in other) - Counter(ix.spin for ix in group):
+        return tuple(group), 1
+    (sigma,) = extra
+    pos = next(n for n, ix in enumerate(group) if ix.spin is sigma)
+    first = next(n for n, ix in enumerate(group) if ix.space is group[pos].space)
+    order = list(range(first)) + [pos] + [n for n in range(first, len(group)) if n != pos]
+    return tuple(group[n] for n in order), _parity(order)
 
 
 def _axes_order(indices: Sequence[Index]) -> Tuple[Tuple[Index, ...], int]:
@@ -232,7 +269,7 @@ def _block(indices: Sequence[Index]) -> str:
 
 def _amplitude_name(template: str, t: Tensor, block: str) -> str:
     n_up, n_lo = len(t.upper), len(t.lower)
-    rank = str(n_up) if n_up == n_lo else f"{n_up}_{n_lo}"
+    rank = str(max(n_up, n_lo)) if abs(n_up - n_lo) <= 1 else f"{n_up}_{n_lo}"
     arg = template.format(name=t.name, rank=rank, block=block)
     if not _IDENTIFIER.match(arg):
         raise ValueError(f"amplitude argument {arg!r} is not an identifier")

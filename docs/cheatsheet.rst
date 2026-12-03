@@ -120,7 +120,8 @@ Equations
    * - ``projection(0, x, n)``, ``projection(m, x, n)``
      - ⟨HF\| x \|μ\ :sub:`n`⟩ (η); ⟨μ\ :sub:`m`\| x \|ν\ :sub:`n`⟩, ket indices d, e, f / l, m, n
    * - ``spin_integrate(x)``
-     - dict of spin blocks: ``""``, ``"OV"``/``"ov"``, ``"OOVV"``/``"OoVv"``/``"oovv"``
+     - dict of spin blocks: ``""``, ``"OV"``/``"ov"``, ``"OOVV"``/``"OoVv"``/``"oovv"``;
+       IP ``"O"``/``"o"``, ``"OOV"``/``"Oov"``/``"oOV"``/``"oov"``; EA ``"V"``/``"v"``, ``"OVV"``/...
 
 Output
 ------
@@ -151,6 +152,7 @@ Conventions
   blocks OOOO OOOV OOVV OVOV OVVV VVVV (and lower case), OoOo OoOv oOoV OoVv OvOv oVoV
   OvVv oVvV VvVv, and Fock blocks f_OO f_OV f_VV (and lower case).
 * Amplitude arguments are ``t1``, ``t2`` (spin-orbital) or ``t2_OoVv`` (spin blocks).
+  IP/EA amplitudes are named by their larger rank: ``r1``, ``r2``; ``r1_O``, ``r2_oOV``.
 * Coefficients are exact ``Fraction``\ s; BCH factors are always written out.
 
 Quick examples
