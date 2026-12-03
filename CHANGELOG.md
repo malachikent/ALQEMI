@@ -10,6 +10,8 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
 ### Added
 - `one_electron_operator(name="x", swap=Swap.SYMMETRIC)`: X = sum_pq x^p_q a+_p a_q,
   a general one-electron property operator (dipole, ...), plain or normal ordered.
