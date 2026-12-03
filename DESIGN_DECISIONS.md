@@ -109,6 +109,10 @@ Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this 
     beta ionization with an alpha pair is oOV (r^{B}_{iJ}), not OoV. Arrays are named
     r1_O, r2_OOV, r2_Oov, r2_oOV, r2_oov (EA: r1_V, r2_OVV, r2_oVv, r2_OvV, r2_ovv), as
     in the user's ip_uhf_com_functions.py.
+19. **"How to build an operator" is a user guide page.** (User, 2026-12-03.)
+    docs/user_guide/building_operators.rst, after "hamiltonians"; examples T3, double
+    ionization, a two-electron perturbation and the orbital rotation kappa; plus a
+    "Make an operator" table in the cheatsheet. Title in the user's own words.
 
 ## Golden results (all verified by the oracle)
 (1.8.11), (1.8.12), (1.8.14), (1.8.15), (1.8.16), (1S.2.4). Property for later steps
@@ -644,6 +648,20 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - Validated on a throwaway prototype: all 37 pass; planted bugs (lead index not first
   in the amplitude axes; the last occupied index as lead) are caught.
 - Implemented (see git log; the next commit after 37448e3).
+
+## Step 19 (2026-12-03): "How to build an operator" (docs)
+- Spec + tests: `alqemi/tests/test_step19_building_operators.py` (23 checks, spec in
+  its docstring). No library changes, no new public names.
+- The page climbs three levels: combine builders (Expr has +, - and negation only;
+  scale with coeff=), tensor_operator (default 1/n! per space and group), and by hand
+  (Term/OpString/cre/ann). A checklist closes it.
+- Every equation the page prints is checked against the matrix oracle, and must
+  appear on the page as a whole output line (a substring test let "-2 ..." pass for
+  "2 ...": caught by a planted bug).
+- Adding the page changes Step 15's GUIDE_PAGES list (test_user_guide_toctree):
+  needs the user's approval with the implementation.
+- Validated on a throwaway prototype (page + cheatsheet drafted): all 23 pass, the
+  Step 15 doctests pass, Sphinx -E -W is clean.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
