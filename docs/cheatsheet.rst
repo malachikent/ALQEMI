@@ -102,6 +102,31 @@ Operators
    * - ``normal_ordered=True``, ``pool=``
      - options of the builders above
 
+Make an operator
+----------------
+
+See :doc:`user_guide/building_operators`. ``O, V, G`` are ``Space.OCC``,
+``Space.VIRT``, ``Space.GENERAL``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Call
+     - Builds
+   * - ``tensor_operator("t", [Space.VIRT] * 3, [Space.OCC] * 3)``
+     - T\ :sub:`3` (1/36 Σ t a†a†a† aaa, equal to ``cluster(3)``)
+   * - ``tensor_operator("r", [], [Space.OCC, Space.OCC])``
+     - double ionization, ½ Σ r\ :sub:`ij` a\ :sub:`j` a\ :sub:`i`
+   * - ``tensor_operator("r", [Space.VIRT, Space.VIRT], [])``
+     - double attachment, ½ Σ r\ :sup:`ab` a†\ :sub:`a` a†\ :sub:`b`
+   * - ``tensor_operator("w", [Space.GENERAL] * 2, [Space.GENERAL] * 2, swap=Swap.SYMMETRIC)``
+     - two-electron operator, ¼ Σ w\ :sup:`pq`\ :sub:`rs` a†\ :sub:`p` a†\ :sub:`q` a\ :sub:`s` a\ :sub:`r`
+   * - ``tensor_operator("x", [Space.VIRT], [Space.OCC], coeff=2)``
+     - another coefficient: 2 Σ x\ :sup:`a`\ :sub:`i` a†\ :sub:`a` a\ :sub:`i`
+   * - ``Expr((Term(1, (), (OpString((ann(j), ann(i))),)),))``
+     - by hand from ``cre``/``ann``: the string a\ :sub:`j` a\ :sub:`i` with free i, j
+
 Equations
 ---------
 

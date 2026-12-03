@@ -34,6 +34,11 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
   case). `einsum_code` names their amplitudes r1_O, r2_oOV, ... (r2_oOV[i,J,B]).
   Checked against F. Pawlowski's IP-UHF-CCSD tables.
 
+- User guide page "How to build an operator": combining builders, `tensor_operator`
+  (T3, double ionization, a two-electron perturbation) and operators written by hand
+  (the orbital rotation kappa), with a checklist. The cheatsheet gains a "Make an
+  operator" table.
+
 ### Changed
 - Brackets rename an operand's summed indices that clash with the other operand's
   free indices, so `comm(bch(H, T), excitation(2))` works (it used to raise).

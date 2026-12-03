@@ -17,6 +17,7 @@ convention precisely, and ``DESIGN_DECISIONS.md`` records why each choice was ma
    pipeline
    tensors
    hamiltonians
+   building_operators
    bch_projections
    spin
    codegen

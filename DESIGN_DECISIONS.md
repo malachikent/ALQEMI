@@ -662,6 +662,7 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   needs the user's approval with the implementation.
 - Validated on a throwaway prototype (page + cheatsheet drafted): all 23 pass, the
   Step 15 doctests pass, Sphinx -E -W is clean.
+- Implemented (after b6e701e); Step 15's GUIDE_PAGES updated with the user's approval.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add

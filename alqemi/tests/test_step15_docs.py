@@ -12,7 +12,8 @@ planned tutorials plus one for MP2, hosted on ReadTheDocs.
     cheatsheet.rst       one page of tables; names every public API name
                          (alqemi.__all__) at least once.
     user_guide/index.rst toctree, in order: indices, operators, pipeline, tensors,
-                         hamiltonians, bch_projections, spin, codegen, latex, limits.
+                         hamiltonians, building_operators (added in Step 19),
+                         bch_projections, spin, codegen, latex, limits.
     tutorials/index.rst  toctree, in order: 01_commutator, 02_mp2, 03_ccd, 04_ccsd,
                          05_uhf_ccsd, 06_lambda_ccd, 07_latex. Also literalincludes the
                          two helpers, scripts/integrals.py and scripts/scf.py.
@@ -84,8 +85,8 @@ SCRIPTS = DOCS / "tutorials" / "scripts"
 pytestmark = pytest.mark.skipif(not DOCS.is_dir(), reason="needs a source checkout with docs/")
 
 TOP_PAGES = ["getting_started", "cheatsheet", "user_guide/index", "tutorials/index", "api", "developer_guide"]
-GUIDE_PAGES = ["indices", "operators", "pipeline", "tensors", "hamiltonians", "bch_projections",
-               "spin", "codegen", "latex", "limits"]
+GUIDE_PAGES = ["indices", "operators", "pipeline", "tensors", "hamiltonians", "building_operators",
+               "bch_projections", "spin", "codegen", "latex", "limits"]  # building_operators: Step 19
 TUTORIALS = ["01_commutator", "02_mp2", "03_ccd", "04_ccsd", "05_uhf_ccsd", "06_lambda_ccd", "07_latex"]
 DOCTEST_PAGES = ["getting_started.rst", "cheatsheet.rst"] + [f"user_guide/{p}.rst" for p in GUIDE_PAGES]
 NEEDS_SCF = {"02_mp2", "03_ccd", "04_ccsd", "05_uhf_ccsd", "06_lambda_ccd"}
