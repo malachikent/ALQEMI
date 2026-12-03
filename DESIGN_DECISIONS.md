@@ -103,6 +103,12 @@ Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this 
     `excitation(n, ket=True)` gives tau_nu with the ket names, for brackets such as
     <mu| [A, tau_nu] |HF>. Chosen by the user over a new name (matrix_element,
     matrix_block, braket), since "element" suggests a single number.
+18. **IP/EA spin blocks follow the written index order, then the case.** (User,
+    2026-12-03.) Block letters spell the free indices in Dirac order, occupied before
+    virtual; the case (spin) is applied afterwards, never sorted alpha first. So a
+    beta ionization with an alpha pair is oOV (r^{B}_{iJ}), not OoV. Arrays are named
+    r1_O, r2_OOV, r2_Oov, r2_oOV, r2_oov (EA: r1_V, r2_OVV, r2_oVv, r2_OvV, r2_ovv), as
+    in the user's ip_uhf_com_functions.py.
 
 ## Golden results (all verified by the oracle)
 (1.8.11), (1.8.12), (1.8.14), (1.8.15), (1.8.16), (1S.2.4). Property for later steps
@@ -609,6 +615,31 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   "IP-UHF-CCSD Equations" (alpha ionization: blocks O; OOV and Oov).
 - Validated on a throwaway prototype: all Step 18 tests pass; planted bugs (bra
   string not reversed, amplitude coefficient 1, one sign in a table row) are caught.
+- Implemented (428ec18).
+
+## Step 18b (2026-12-03): UHF spin blocks for ionization and attachment
+- Spec + tests: `alqemi/tests/test_step18b_spin_ip_ea.py` (37 checks, spec in its
+  docstring). No new public names.
+- `spin_integrate` accepts free counts that differ by one. The first occupied (IP) or
+  first virtual (EA) free index is the lead and takes spin sigma = alpha, then beta;
+  the rest follow Step 12. Keys (decision 18): IP O, o; OOV, Oov, oOV, oov. EA V, v;
+  OVV, oVv, OvV, ovv. A tensor whose ranks differ by one carries sigma (its larger
+  group's spins minus its smaller group's are exactly {sigma}). This filter is
+  redundant when another spin-conserving tensor is present, which is why a planted
+  bug that drops it goes unnoticed; it matters only for bare <mu|R>.
+- Code generation: spin amplitudes of unequal rank are "{name}{max rank}_{block}" (r1_O,
+  r2_oOV); the index carrying sigma leads its group (r2_oOV[i,J,B]); IP/EA output
+  axes follow the key. Spin-orbital names stay r0_1, r1_2 (Step 11); renaming them
+  would change Step 11's and Step 18's tests, so it is the user's call.
+- Checks: every block equals the spin-orbital value at its modes (IP and EA, ranks
+  1-2, [H,R], [[H,T1],R], [[H,T2],R]); Pawlowski "IP-UHF-CCSD Equations" Tables 1-3
+  (14 rows, as printed); EA has no reference and rests on the spin-orbital equality.
+- Step 18's placeholder test_spin_integration_is_step_18b (IP spin integration
+  raises) must go when this step is implemented; that needs the user's approval.
+- Private cross-check against the user's ip_uhf_com_functions.py (not in the repo;
+  the user says it is not fully tested): reported to the user, not used as a test.
+- Validated on a throwaway prototype: all 37 pass; planted bugs (lead index not first
+  in the amplitude axes; the last occupied index as lead) are caught.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
