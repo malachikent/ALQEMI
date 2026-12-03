@@ -590,7 +590,7 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   at the double commutator, which is not zero. Corrected.
 
 ## Step 18 (2026-12-03): ionization and attachment operators (spin-orbital)
-- Spec + tests: `alqemi/tests/test_step18_ionization.py` (82 checks, spec in its
+- Spec + tests: `alqemi/tests/test_step18_ionization.py` (97 checks, spec in its
   docstring). Step 7's PUBLIC_API gains ionization, attachment, ionization_operator,
   attachment_operator. UHF spin blocks for odd electron counts are Step 18b.
 - Proposed (for the user's review): states ionization(n) / attachment(n) (free
@@ -600,8 +600,15 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - The algebra is unchanged: nothing in HJO's identities or the projections assumed
   particle conservation. Physics check: a complete IP (EA) space reproduces the
   N - 1 (N + 1) eigenvalues of H exactly.
+- Spec extended with F. Pawlowski's "IP-CCSD Commutators" (spin-orbital), Tables 1-2:
+  all 15 nonzero rows agree with ALQEMI. The printed expressions include the row's
+  prefactor (1/2, 1/6), as in the X tables. 97 checks in total.
+- Names approved by the user: ionization, attachment, ionization_operator,
+  attachment_operator. Generated names for unequal-rank amplitudes (r0_1, r1_2) are
+  left to Step 18b, which comes next (UHF), checked against Pawlowski's
+  "IP-UHF-CCSD Equations" (alpha ionization: blocks O; OOV and Oov).
 - Validated on a throwaway prototype: all Step 18 tests pass; planted bugs (bra
-  string not reversed, amplitude coefficient 1) are caught.
+  string not reversed, amplitude coefficient 1, one sign in a table row) are caught.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add

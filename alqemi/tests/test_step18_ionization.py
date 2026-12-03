@@ -52,6 +52,11 @@ among N - 1 (N + 1) electrons.
     "{name}{n_upper}_{n_lower}" (Step 11), so r_i is r0_1, r^a_ij is r1_2.
   spin_integrate: still ValueError for unequal ranks (UHF is Step 18b).
 
+  Reference: F. Pawlowski, "IP-CCSD Commutators Obtained from Mathematica" (spin-
+    orbital), Tables 1 and 2: all 15 nonzero rows, each a nested commutator of Phi
+    with T1, T2 and R1, R2, projected on <_i| or <^b_ij|. The printed expressions
+    include the row's prefactor (1/2, 1/6).
+
   Public API: ionization, attachment, ionization_operator, attachment_operator join
   ``alqemi.__all__``.
 """
@@ -382,3 +387,104 @@ def test_spin_integration_is_step_18b():
     out = projection(ionization(1), comm(hamiltonian(), ionization_operator(1)))
     with pytest.raises(ValueError):
         spin_integrate(out)
+
+
+# =========================================================================
+# 7. Pawlowski IP-CCSD Tables 1 (singles) and 2 (doubles), spin-orbital
+#    Each row: prefactor * <mu| nested commutator of Phi, T and R |HF>. The printed
+#    expressions include the prefactor (1/2, 1/6). Bra <_i| and <^b_ij| = <HF|
+#    (a+_b a_j a_i)^dagger; R1 = r_i, R2 = r^b_ij; <pq||rs>; P_ij swaps i and j.
+NOT, NVT = 3, 2
+OT, VT = slice(0, NOT), slice(NOT, NOT + NVT)
+
+
+@pytest.fixture(scope="module")
+def ip_arrays():
+    vals = TensorValues(SimpleNamespace(n_modes=NOT + NVT), seed=183)
+    v4 = vals.array("v", 2, 2, SYM)
+
+    def g(s):
+        return v4[tuple(OT if ch in "ijkl" else VT for ch in s)]
+
+    moeris = SimpleNamespace(
+        **{f"g_{blk}": g("".join("i" if ch == "O" else "a" for ch in blk))
+           for blk in "OOOO OOOV OOVV OVOV OVVV VVVV".split()}
+    )
+    return SimpleNamespace(
+        g=g,
+        T1=vals.array("t", 1, 1, NONE)[VT, OT].T.copy(),  # [i,a]
+        T2=vals.array("t", 2, 2, NONE)[VT, VT, OT, OT].transpose(2, 3, 0, 1).copy(),  # [i,j,a,b]
+        R1=vals.array("r", 0, 1, NONE)[OT].copy(),  # [i]
+        R2=vals.array("r", 1, 2, NONE)[VT, OT, OT].transpose(1, 2, 0).copy(),  # [i,j,b]
+        moeris=moeris,
+    )
+
+
+def _pij(x):
+    return x - x.swapaxes(0, 1)
+
+
+def _nest(*ops):
+    out = ops[0]
+    for op in ops[1:]:
+        out = comm(out, op)
+    return out
+
+
+ein = np.einsum
+# (rank of the bra, prefactor, operators after Phi, reference(A) -> array)
+IP_TABLES = {
+    "1: [Phi,R2]": (1, 1, "R2", lambda A: 0.5 * ein("jkbi,jkb->i", A.g("jkbi"), A.R2)),
+    "1: [[Phi,T1],R1]": (1, 1, "T1 R1", lambda A: -ein("jkbi,k,jb->i", A.g("jkbi"), A.R1, A.T1)),
+    "1: [[Phi,T2],R1]": (1, 1, "T2 R1", lambda A: -0.5 * ein("jkbc,j,ikbc->i", A.g("jkbc"), A.R1, A.T2)),
+    "1: [[Phi,T1],R2]": (1, 1, "T1 R2", lambda A: ein("jkbc,jb,ikc->i", A.g("jkbc"), A.T1, A.R2)
+                         - 0.5 * ein("jkbc,ib,jkc->i", A.g("jkbc"), A.T1, A.R2)),
+    "1: 1/2 [[[Phi,T1],T1],R1]": (1, Fraction(1, 2), "T1 T1 R1",
+                                  lambda A: -ein("jkbc,k,jb,ic->i", A.g("jkbc"), A.R1, A.T1, A.T1)),
+    "2: [Phi,R1]": (2, 1, "R1", lambda A: ein("bkij,k->ijb", A.g("bkij"), A.R1)),
+    "2: [Phi,R2]": (2, 1, "R2", lambda A: 0.5 * ein("klij,klb->ijb", A.g("klij"), A.R2)
+                    + _pij(ein("bkci,jkc->ijb", A.g("bkci"), A.R2))),
+    "2: [[Phi,T1],R1]": (2, 1, "T1 R1", lambda A: ein("klij,k,lb->ijb", A.g("klij"), A.R1, A.T1)
+                         - _pij(ein("bkci,k,jc->ijb", A.g("bkci"), A.R1, A.T1))),
+    "2: [[Phi,T2],R1]": (2, 1, "T2 R1", lambda A: 0.5 * ein("bkcd,k,ijcd->ijb", A.g("bkcd"), A.R1, A.T2)
+                         - _pij(ein("klcj,k,ilbc->ijb", A.g("klcj"), A.R1, A.T2))),
+    "2: [[Phi,T1],R2]": (2, 1, "T1 R2", lambda A: _pij(ein("bkcd,id,jkc->ijb", A.g("bkcd"), A.T1, A.R2))
+                         + ein("bkcd,kd,ijc->ijb", A.g("bkcd"), A.T1, A.R2)
+                         + _pij(ein("klcj,kb,ilc->ijb", A.g("klcj"), A.T1, A.R2)
+                                + ein("klcj,lc,ikb->ijb", A.g("klcj"), A.T1, A.R2)
+                                + 0.5 * ein("klcj,ic,klb->ijb", A.g("klcj"), A.T1, A.R2))),
+    "2: [[Phi,T2],R2]": (2, 1, "T2 R2", lambda A: _pij(ein("klcd,ikc,jlbd->ijb", A.g("klcd"), A.R2, A.T2))
+                         + 0.5 * (ein("klcd,klbc,ijd->ijb", A.g("klcd"), A.T2, A.R2)
+                                  - ein("klcd,klc,ijbd->ijb", A.g("klcd"), A.R2, A.T2))
+                         + 0.5 * _pij(ein("klcd,jkb,ilcd->ijb", A.g("klcd"), A.R2, A.T2))
+                         + 0.25 * ein("klcd,klb,ijcd->ijb", A.g("klcd"), A.R2, A.T2)),
+    "2: 1/2 [[[Phi,T1],T1],R1]": (2, Fraction(1, 2), "T1 T1 R1",
+                                  lambda A: _pij(ein("klcj,k,lb,ic->ijb", A.g("klcj"), A.R1, A.T1, A.T1))
+                                  + ein("bkcd,k,ic,jd->ijb", A.g("bkcd"), A.R1, A.T1, A.T1)),
+    "2: 1/2 [[[Phi,T1],T1],R2]": (2, Fraction(1, 2), "T1 T1 R2",
+                                  lambda A: _pij(ein("klcd,ic,ld,jkb->ijb", A.g("klcd"), A.T1, A.T1, A.R2))
+                                  + _pij(ein("klcd,kb,jd,ilc->ijb", A.g("klcd"), A.T1, A.T1, A.R2))
+                                  - ein("klcd,kb,ld,ijc->ijb", A.g("klcd"), A.T1, A.T1, A.R2)
+                                  + 0.5 * ein("klcd,ic,jd,klb->ijb", A.g("klcd"), A.T1, A.T1, A.R2)),
+    "2: [[[Phi,T1],T2],R1]": (2, 1, "T1 T2 R1",
+                              lambda A: -_pij(ein("klcd,k,jd,ilbc->ijb", A.g("klcd"), A.R1, A.T1, A.T2))
+                              + ein("klcd,k,ld,ijbc->ijb", A.g("klcd"), A.R1, A.T1, A.T2)
+                              + 0.5 * ein("klcd,k,lb,ijcd->ijb", A.g("klcd"), A.R1, A.T1, A.T2)),
+    "2: 1/6 [[[[Phi,T1],T1],T1],R1]": (2, Fraction(1, 6), "T1 T1 T1 R1",
+                                       lambda A: ein("klcd,k,lb,ic,jd->ijb", A.g("klcd"), A.R1, A.T1, A.T1, A.T1)),
+}
+
+
+@pytest.mark.parametrize("row", list(IP_TABLES))
+def test_pawlowski_ip_ccsd_tables(row, ip_arrays):
+    from alqemi.builders import fluctuation_potential
+
+    rank, factor, ops, reference = IP_TABLES[row]
+    make = {"T1": lambda: cluster(1), "T2": lambda: cluster(2),
+            "R1": lambda: ionization_operator(1), "R2": lambda: ionization_operator(2)}
+    x = _nest(fluctuation_potential(), *(make[o]() for o in ops.split()))
+    out = projection(ionization(rank), x)
+    src = einsum_code(out, "row")
+    A = ip_arrays
+    got = float(factor) * np.asarray(call(src, {"moeris": A.moeris, "t1": A.T1, "t2": A.T2, "r0_1": A.R1, "r1_2": A.R2}))
+    assert np.allclose(got, reference(A))
