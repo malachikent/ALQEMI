@@ -582,6 +582,26 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
   the tests require R_ij^ab and check that the printed t gives a different value.
 - Validated against a throwaway prototype (not committed): 68/68 pass; planted bugs
   (ket multiplied on the wrong side, ket always named d/l) are caught.
+- Implemented (9ef2dae). User approved (2026-12-03): Step 3's test_capture_is_impossible
+  now asserts the renaming and checks the value with the oracle; generated code for
+  two-sided blocks should order axes bra first, then ket (not done yet: two-sided
+  blocks hold deltas, which code generation does not support; see Step 17b).
+- Found: the user guide said a one-body operator's BCH series ends at [U, T]; it ends
+  at the double commutator, which is not zero. Corrected.
+
+## Step 18 (2026-12-03): ionization and attachment operators (spin-orbital)
+- Spec + tests: `alqemi/tests/test_step18_ionization.py` (85 checks, spec in its
+  docstring). Step 7's PUBLIC_API gains ionization, attachment, ionization_operator,
+  attachment_operator. UHF spin blocks for odd electron counts are Step 18b.
+- Proposed (for the user's review): states ionization(n) / attachment(n) (free
+  indices, like excitation) and amplitude operators ionization_operator(n) /
+  attachment_operator(n) (summed, like cluster); `projection` also accepts a state
+  operator (one string, coefficient 1) as bra or ket, so hand-written states work.
+- The algebra is unchanged: nothing in HJO's identities or the projections assumed
+  particle conservation. Physics check: a complete IP (EA) space reproduces the
+  N - 1 (N + 1) eigenvalues of H exactly.
+- Validated on a throwaway prototype: all Step 18 tests pass; planted bugs (bra
+  string not reversed, amplitude coefficient 1) are caught.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
@@ -622,6 +642,12 @@ Settled with the user (2026-11-24), from their hand-written UHF CC/CP code:
   PRIVATE scratchpad only; never committed. Any discrepancy is reported to the user.
 
 ## Candidates (not scheduled)
+- Step 17b, skipped by the user (2026-12-03): code generation for explicit two-sided
+  blocks <mu|A|nu>. They hold deltas between bra and ket free indices (e.g. delta_il),
+  which DeltaEvaluate cannot collapse (no sum) and einsum_code rejects. Would need
+  deltas as np.eye blocks and an `axes=` output order (bra then ket, user-approved).
+  Not needed for sigma = J R or eta, where every delta collapses against summed
+  amplitudes. Dense blocks are o^4 v^4 for doubles-doubles.
 - Not pursued (user, 2026-11-30): BCH performance at high order. ALQEMI needs at most
   CCSDT. Building only the nested commutators whose lowest excitation level is <= 3
   (14 pieces; at order 4 only T1^4 and T1^3 T2) derives CCSDT energy, singles, doubles

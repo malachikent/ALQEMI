@@ -6,7 +6,7 @@ and no runtime dependencies.
 
   Public API: alqemi/__init__.py
     ``from alqemi import *`` gives exactly PUBLIC_API (below), via ``__all__``.
-    (Steps 8, 9, 11-14 and 16 added their names to PUBLIC_API.)
+    (Steps 8, 9, 11-14, 16 and 18 added their names to PUBLIC_API.)
     Everything else stays importable from its submodule (alqemi.rules.hjo.RULES,
     alqemi.core.expr.as_expr, ...) but is not re-exported.
     ``alqemi.__version__`` is a str. It comes from alqemi/_version.py (written by
@@ -78,6 +78,8 @@ PUBLIC_API = {
     "PermutedTerm", "group_permutations", "expand_permutations",
     # the one-electron operator (added by Step 16)
     "one_electron_operator",
+    # ionization and attachment (added by Step 18)
+    "ionization", "attachment", "ionization_operator", "attachment_operator",
 }
 
 PACKAGE_DIR = Path(alqemi.__file__).resolve().parent
@@ -132,6 +134,8 @@ def test_public_name_is_the_submodule_object(name):
         "tensor_operator": "alqemi.builders", "fock_operator": "alqemi.builders",
         "fluctuation_potential": "alqemi.builders", "hamiltonian": "alqemi.builders",
         "cluster": "alqemi.builders", "one_electron_operator": "alqemi.builders",
+        "ionization": "alqemi.builders", "attachment": "alqemi.builders",
+        "ionization_operator": "alqemi.builders", "attachment_operator": "alqemi.builders",
         "excitation": "alqemi.builders", "deexcitation": "alqemi.builders",
         "vacuum_expectation": "alqemi.pipeline.project", "projection": "alqemi.pipeline.project",
         "bch": "alqemi.pipeline.bch",
