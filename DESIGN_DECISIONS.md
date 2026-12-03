@@ -82,6 +82,19 @@ Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this 
     occurrence's operator order. Reason: without it, [F, T2] has 4 terms that are 2
     equal pairs (f^{p}_{b} t^{ba}_{ji} a†_p a†_a a_i a_j = f^{p}_{b} t^{ab}_{ji} a†_a a†_p a_i a_j).
 
+## SETTLED (2026-12-03)
+
+15. **X means the one-electron operator, and only that.** `one_electron_operator()`
+    builds X = sum_pq x^{p}_{q} a+_p a_q, named like `fluctuation_potential()`. Which
+    property it is (a dipole component, ...) is decided only by the integrals x_pq;
+    the derived equations are the same for every one. Where any operator is meant
+    (the argument of a projection), docs say "an operator", never X. Default swap
+    SYMMETRIC (real Hermitian); ANTISYMMETRIC for imaginary Hermitian operators with
+    the factor i taken out; NONE for no symmetry.
+16. **Property integrals live in `mopris`, not `moeris`.** Code generation writes x as
+    `mopris.g_<block>` by default, as the user's own code does: they are different
+    integrals from the ERIs and usually a different object.
+
 ## Golden results (all verified by the oracle)
 (1.8.11), (1.8.12), (1.8.14), (1.8.15), (1.8.16), (1S.2.4). Property for later steps
 (HJO Exercise 1.2): [even string n, even string m] expands into strings of at most
@@ -533,6 +546,21 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
     raises). The Lambda tutorial works around both with Term(...) and Term.rename.
   - Spin-integrated output prints some amplitudes with non-canonical index order
     (t^{aA}_{Ij}): correct by antisymmetry, but not the stored OoVv order.
+
+## Step 16 (2026-12-03): the one-electron operator X
+- Spec + tests: `alqemi/tests/test_step16_one_electron.py` (58 checks, spec in its
+  docstring). Step 7's PUBLIC_API gains `one_electron_operator`.
+- References: F. Pawlowski, "CCSD Matrix Elements for the Property Operator"
+  (spin-orbital and UHF; Tables 1-3 and the mixed-spin 3a), transcribed into the
+  tests as hand-written einsum functions. Also checked privately against the user's
+  prop_com_functions.py: all 16 functions agree (the three <HF|X|mu_1> functions
+  belong to Step 17).
+- `bch(X, T1 + T2, order=2)` is exact for X; <HF|X^T|HF>, <mu_1|X^T|HF> and
+  <mu_2|X^T|HF> have 2, 5 and 8 terms, as in the tables.
+- `fock_operator()` is `one_electron_operator(name="f")`, term for term.
+- Plan agreed with the user: 16 X; 17 right and two-sided projections
+  (<HF|A|mu>, <mu|A|nu>), checked against Pawlowski Tables 4-7; 18 ionization and
+  attachment operators; 19 "how to build an operator" documentation.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
