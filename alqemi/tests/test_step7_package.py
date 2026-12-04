@@ -6,7 +6,7 @@ and no runtime dependencies.
 
   Public API: alqemi/__init__.py
     ``from alqemi import *`` gives exactly PUBLIC_API (below), via ``__all__``.
-    (Steps 8, 9, 11-14, 16 and 18 added their names to PUBLIC_API.)
+    (Steps 8, 9, 11-14, 16, 18 and 20 added their names to PUBLIC_API.)
     Everything else stays importable from its submodule (alqemi.rules.hjo.RULES,
     alqemi.core.expr.as_expr, ...) but is not re-exported.
     ``alqemi.__version__`` is a str. It comes from alqemi/_version.py (written by
@@ -72,6 +72,7 @@ PUBLIC_API = {
     "einsum_code",
     # spin integration (added by Step 12)
     "Spin", "spin_integrate",
+    "resolution_of_identity",
     # printing (added by Step 13)
     "latex",
     # permutation operators (added by Step 14)
@@ -141,6 +142,7 @@ def test_public_name_is_the_submodule_object(name):
         "bch": "alqemi.pipeline.bch",
         "einsum_code": "alqemi.codegen.einsum",
         "Spin": "alqemi.core.indices", "spin_integrate": "alqemi.pipeline.spin",
+        "resolution_of_identity": "alqemi.pipeline.ri",
         "latex": "alqemi.printing.latex",
         "PermutedTerm": "alqemi.pipeline.permute", "group_permutations": "alqemi.pipeline.permute",
         "expand_permutations": "alqemi.pipeline.permute",

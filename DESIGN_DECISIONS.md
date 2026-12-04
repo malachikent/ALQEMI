@@ -113,6 +113,13 @@ Source: Helgaker, Jørgensen & Olsen (HJO), Ch. 1 (Helgaker_excerpt.pdf in this 
     docs/user_guide/building_operators.rst, after "hamiltonians"; examples T3, double
     ionization, a two-electron perturbation and the orbital rotation kappa; plus a
     "Make an operator" table in the cheatsheet. Title in the user's own words.
+20. **Resolution of the identity is a post-processing step.** (User, 2026-12-03.)
+    `resolution_of_identity(x)` on finished equations: each v^{pq}_{rs} becomes
+    sum_Q B^{Q}_{pr} B^{Q}_{qs} - sum_Q B^{Q}_{ps} B^{Q}_{qr}. The factors print
+    B^{Q}_{pq} (the group's notation); auxiliary dummies are Q, P, R, S, ...; a new
+    Space.AUX and an `aux` field on Tensor hold the auxiliary index. Three-index
+    arrays are not in moeris (Psi4, PySCF or VeloxChem make them): generated code
+    takes them as placeholder arguments B_OV[Q,i,a], auxiliary axis first.
 
 ## Golden results (all verified by the oracle)
 (1.8.11), (1.8.12), (1.8.14), (1.8.15), (1.8.16), (1S.2.4). Property for later steps
@@ -663,6 +670,28 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - Validated on a throwaway prototype (page + cheatsheet drafted): all 23 pass, the
   Step 15 doctests pass, Sphinx -E -W is clean.
 - Implemented (after b6e701e); Step 15's GUIDE_PAGES updated with the user's approval.
+
+## Step 20 (2026-12-03): resolution of the identity (RI)
+- Spec + tests: `alqemi/tests/test_step20_ri.py` (27 checks, spec in its docstring).
+  Public API gains resolution_of_identity (Step 7's PUBLIC_API, in this commit).
+  `tests/evaluate.py` (a helper, not the oracle) gains auxiliary axes on
+  TensorValues; existing behaviour is unchanged.
+- Why a new space and a field: every Tensor is antisymmetric within its upper and
+  its lower group, so an auxiliary index inside a group would let Simplify swap it
+  with an orbital index. `aux` holds it outside both groups, with no symmetry.
+- Spin: auxiliary dummies get no spin. Applied before spin_integrate, opposite-spin
+  exchange products vanish by spin conservation; applied after, a factor with
+  opposite spins (B^{Q}_{Ib}) is dropped as zero. Both orders agree (tested); the
+  prototype first missed the second case, and the both-orders test caught it.
+- Checks: the matrix oracle (v built from B, so RI is exact); CCSD energy and
+  residuals, spin-orbital and UHF in both orders, against the v-based code; the
+  user's Psi4-verified DF-UMP3 formulas (W_aa, W_bb, W_ab, E2, E3) all agree.
+- Not in this step (defaults; the user did not choose): RI intermediates (e.g.
+  contracting B with T first) and a Psi4 DF tutorial. Candidates.
+- Adding Space.AUX changes Step 1's TestSpace.test_members ({GENERAL, OCC, VIRT}):
+  needs the user's approval with the implementation.
+- Validated on a throwaway prototype: all 27 pass; planted bugs (exchange sign +,
+  auxiliary axis last in generated code) are caught.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add

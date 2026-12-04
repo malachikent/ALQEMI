@@ -54,31 +54,39 @@ class TensorValues:
         self._rng = np.random.default_rng(seed)
         self._arrays: Dict[Tuple[str, int, int, Swap], np.ndarray] = {}
 
-    def array(self, name: str, n_upper: int, n_lower: int, swap: Optional[Swap] = None) -> np.ndarray:
-        """The array for this signature; ``swap=None`` means Swap.NONE."""
+    def array(self, name: str, n_upper: int, n_lower: int, swap: Optional[Swap] = None,
+              n_aux: int = 0) -> np.ndarray:
+        """The array for this signature; ``swap=None`` means Swap.NONE.
+
+        ``n_aux`` auxiliary (RI) axes come first and carry no symmetry (Step 20);
+        an auxiliary index ranges over every mode of the FockSpace.
+        """
         swap = Swap.NONE if swap is None else swap
-        key = (name, n_upper, n_lower, swap)
+        key = (name, n_upper, n_lower, swap) if n_aux == 0 else (name, n_upper, n_lower, swap, n_aux)
         if key in self._arrays:
             return self._arrays[key]
         n = self.fock.n_modes
-        raw = self._rng.normal(size=(n,) * (n_upper + n_lower))
-        arr = _antisymmetrize(raw, range(n_upper))
-        arr = _antisymmetrize(arr, range(n_upper, n_upper + n_lower))
+        k = n_aux
+        raw = self._rng.normal(size=(n,) * (k + n_upper + n_lower))
+        arr = _antisymmetrize(raw, range(k, k + n_upper))
+        arr = _antisymmetrize(arr, range(k + n_upper, k + n_upper + n_lower))
         if swap is not Swap.NONE:
             if n_upper != n_lower:
                 raise ValueError("a swap symmetry needs equal upper and lower ranks")
-            axes = tuple(range(n_upper, 2 * n_upper)) + tuple(range(n_upper))
+            axes = tuple(range(k)) + tuple(range(k + n_upper, k + 2 * n_upper)) + tuple(range(k, k + n_upper))
             sign = 1.0 if swap is Swap.SYMMETRIC else -1.0
             arr = 0.5 * (arr + sign * arr.transpose(axes))
         self._arrays[key] = arr
         return arr
 
-    def set(self, name: str, n_upper: int, n_lower: int, swap: Swap, arr: np.ndarray) -> None:
-        self._arrays[(name, n_upper, n_lower, swap)] = np.asarray(arr, dtype=float)
+    def set(self, name: str, n_upper: int, n_lower: int, swap: Swap, arr: np.ndarray, n_aux: int = 0) -> None:
+        key = (name, n_upper, n_lower, swap) if n_aux == 0 else (name, n_upper, n_lower, swap, n_aux)
+        self._arrays[key] = np.asarray(arr, dtype=float)
 
     def value(self, t: Tensor, assignment: Assignment) -> float:
-        arr = self.array(t.name, len(t.upper), len(t.lower), t.swap)
-        return float(arr[tuple(assignment[ix] for ix in t.upper + t.lower)])
+        aux = getattr(t, "aux", ())
+        arr = self.array(t.name, len(t.upper), len(t.lower), t.swap, len(aux))
+        return float(arr[tuple(assignment[ix] for ix in tuple(aux) + t.upper + t.lower)])
 
 
 def _antisymmetrize(arr: np.ndarray, axes) -> np.ndarray:
