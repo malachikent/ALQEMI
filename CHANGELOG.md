@@ -2,8 +2,9 @@
 
 All notable changes to ALQEMI are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/) written as PEP 440. While the version is
-0.x, the public API may change in any minor release.
+[Semantic Versioning](https://semver.org/) written as PEP 440. Since 1.0.0 the public
+API (`alqemi.__all__`) changes incompatibly only in a major release; before 1.0.0 it
+could change in any minor release.
 
 Releases are git tags (`v0.1.0`, ...); versioningit reads the version from the tag.
 To release: rename "Unreleased" to the new version and date, then tag that commit on `main`.
