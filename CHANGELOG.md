@@ -11,6 +11,8 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 ### Added
 - `resolution_of_identity(x, name="B", integral="v")`: resolution of the identity
   (density fitting) on a finished equation. Every v^{pq}_{rs} becomes
