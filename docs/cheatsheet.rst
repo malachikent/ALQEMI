@@ -147,6 +147,9 @@ Equations
    * - ``spin_integrate(x)``
      - dict of spin blocks: ``""``, ``"OV"``/``"ov"``, ``"OOVV"``/``"OoVv"``/``"oovv"``;
        IP ``"O"``/``"o"``, ``"OOV"``/``"Oov"``/``"oOV"``/``"oov"``; EA ``"V"``/``"v"``, ``"OVV"``/...
+   * - ``resolution_of_identity(x)``
+     - RI: v\ :sup:`pq`\ :sub:`rs` → Σ\ :sub:`Q` B\ :sup:`Q`\ :sub:`pr` B\ :sup:`Q`\ :sub:`qs` − Σ\ :sub:`Q` B\ :sup:`Q`\ :sub:`ps` B\ :sup:`Q`\ :sub:`qr`;
+       ``name="B"``, ``integral="v"``; before or after ``spin_integrate``
 
 Output
 ------

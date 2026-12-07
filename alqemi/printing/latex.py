@@ -58,6 +58,8 @@ def _latex(x, db) -> str:
         if x.name in db and len(x.upper) == 2 and len(x.lower) == 2:
             return r"\langle " + _list(x.upper) + r" \| " + _list(x.lower) + r" \rangle"
         out = x.name
+        if x.aux:
+            return out + "^{" + _list(x.aux) + "}_{" + _list(x.upper + x.lower) + "}"
         if x.upper:
             out += "^{" + _list(x.upper) + "}"
         if x.lower:

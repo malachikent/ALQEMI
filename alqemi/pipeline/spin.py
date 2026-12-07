@@ -98,7 +98,7 @@ def _spin_copies(term: Term, free_map, free_names, sigma=None) -> List[Term]:
     """Every alpha/beta choice for the summed indices of ``term`` that conserves spin."""
     pool = IndexPool()
     avoid = set(term.all_names) | free_names
-    dummies = sorted(term.summed, key=lambda ix: ix.name)
+    dummies = sorted((ix for ix in term.summed if ix.space is not Space.AUX), key=lambda ix: ix.name)
     fresh = {}
     for d in dummies:
         new = pool.fresh(d.space, avoid)
@@ -106,7 +106,7 @@ def _spin_copies(term: Term, free_map, free_names, sigma=None) -> List[Term]:
         fresh[d] = new.name
     out = []
     for spins in itertools.product((A, B), repeat=len(dummies)):
-        mapping = dict(free_map)
+        mapping = dict(free_map)  # auxiliary dummies have no spin: one copy, unchanged
         for d, s in zip(dummies, spins):
             mapping[d] = Index(fresh[d], d.space, s)
         copy = term._rename(mapping)

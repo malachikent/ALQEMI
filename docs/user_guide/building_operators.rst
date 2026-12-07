@@ -10,14 +10,17 @@ like a builder's output.
 Combine the builders
 --------------------
 
-Operators are ``Expr`` objects. They can be added, subtracted and negated:
+Operators are ``Expr`` objects. They can be added, subtracted, negated and multiplied
+by a number with ``scale`` (an ``int`` or ``Fraction``):
 
 >>> from alqemi import cluster
 >>> print(cluster(1) + cluster(2))
 Σ_{a1,i1} t^{a1}_{i1} a†_a1 a_i1 + 1/4 Σ_{a1,a2,i1,i2} t^{a1a2}_{i1i2} a†_a1 a†_a2 a_i2 a_i1
 
-Expressions have no multiplication by a number; give the factor to the builder
-instead (``coeff=`` of ``tensor_operator``, below). The dummies above are both
+>>> print(cluster(1).scale(2))
+2 Σ_{a1,i1} t^{a1}_{i1} a†_a1 a_i1
+
+The dummies in the sum above are both
 called a1, i1: that is fine, because each term sums over its own. Brackets and
 projections keep the terms apart. Only when you put terms together by hand (next
 sections) should they share one ``IndexPool``, so their dummies get distinct names:

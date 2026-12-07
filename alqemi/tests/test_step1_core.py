@@ -65,7 +65,8 @@ def E(p, q):
 # =========================================================================
 class TestSpace:
     def test_members(self):
-        assert {s.name for s in Space} == {"GENERAL", "OCC", "VIRT"}
+        # AUX added in Step 20 (resolution of the identity), approved by the user 2026-12-07.
+        assert {s.name for s in Space} == {"GENERAL", "OCC", "VIRT", "AUX"}
 
     @pytest.mark.parametrize(
         "s1, s2, expected",

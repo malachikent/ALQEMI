@@ -49,6 +49,7 @@ API Documentation
    alqemi.einsum_code
    alqemi.Spin
    alqemi.spin_integrate
+   alqemi.resolution_of_identity
    alqemi.latex
    alqemi.PermutedTerm
    alqemi.group_permutations

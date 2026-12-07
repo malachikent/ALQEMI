@@ -11,6 +11,18 @@ To release: rename "Unreleased" to the new version and date, then tag that commi
 
 ## [Unreleased]
 
+### Added
+- `resolution_of_identity(x, name="B", integral="v")`: resolution of the identity
+  (density fitting) on a finished equation. Every v^{pq}_{rs} becomes
+  sum_Q B^{Q}_{pr} B^{Q}_{qs} - sum_Q B^{Q}_{ps} B^{Q}_{qr}; works before or after
+  `spin_integrate`. New `Space.AUX` and `Tensor.aux` for the auxiliary index.
+- `einsum_code` takes the factors as arguments `B_OO`, `B_OV`, `B_VV` (`B_ov`, ... with
+  spin), auxiliary axis first: `B_OV[Q, i, a]`.
+
+### Fixed
+- User guide, "How to build an operator": expressions can be multiplied by a number
+  with `Expr.scale(c)` (the page said they could not).
+
 ## [1.0.0] - 2026-12-03
 
 ### Added

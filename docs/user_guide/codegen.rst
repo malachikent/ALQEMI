@@ -88,4 +88,35 @@ Any tensor can be an integral. To read a property operator ``u`` from ``moeris.u
 and so on, add ``"u": "moeris.u_{block}"`` to ``integrals``. The helper classes in
 :doc:`../tutorials/index` build such blocks from AO matrices.
 
+Resolution of the identity
+--------------------------
+
+``resolution_of_identity`` (RI, density fitting) rewrites a finished equation with
+three-index factors B\ :sup:`Q`\ :sub:`pq` in place of every v\ :sup:`pq`\ :sub:`rs`:
+⟨pq‖rs⟩ = (pr\|qs) − (ps\|qr) ≈ Σ\ :sub:`Q` B\ :sup:`Q`\ :sub:`pr` B\ :sup:`Q`\ :sub:`qs`
+− Σ\ :sub:`Q` B\ :sup:`Q`\ :sub:`ps` B\ :sup:`Q`\ :sub:`qr`. Auxiliary indices are
+Q, P, R, S, ... (``Space.AUX``). Apply it before or after ``spin_integrate``: with spin,
+products such as B\ :sup:`Q`\ :sub:`Ia` (opposite spins) are dropped as zero.
+
+>>> from alqemi import cluster, comm, einsum_code, hamiltonian, projection, resolution_of_identity
+>>> e = resolution_of_identity(projection(0, comm(hamiltonian(), cluster(2))))
+>>> print(e)
+-1/2 Σ_{Q,a,b,i,j} B^{Q}_{ia} B^{Q}_{jb} t^{ba}_{ij}
+>>> print(einsum_code(e, "e_mp2"))
+import numpy as np
+<BLANKLINE>
+<BLANKLINE>
+def e_mp2(B_OV, t2):
+    r = 0.0
+    # -1/2 Σ_{Q,a,b,i,j} B^{Q}_{ia} B^{Q}_{jb} t^{ba}_{ij}
+    r -= 0.5 * np.einsum("Qia,Qjb,ijba->", B_OV, B_OV, t2, optimize=True)
+    return r
+<BLANKLINE>
+
+The factors are arguments named ``B_OO``, ``B_OV``, ``B_VV`` (``B_oo``, ``B_ov``,
+``B_vv`` for beta spin), occupied axes first and the auxiliary axis in front:
+``B_OV[Q, i, a]``. ALQEMI does not build them: take them from Psi4, PySCF or
+VeloxChem (for example Psi4's ``Bov[Q, i, a]``). ``name=`` renames the factor and
+``integral=`` picks another integral tensor.
+
 Deltas are not supported yet: generate code only from expressions without free deltas.

@@ -91,7 +91,8 @@ def einsum_code(
     expr = as_expr(expr)
     free = expr.free_indices
     _check_spaces(free)
-    spins = {ix.spin is not None for term in expr for s in term.scalars if isinstance(s, Tensor) for ix in s.indices}
+    spins = {ix.spin is not None for term in expr for s in term.scalars if isinstance(s, Tensor)
+             for ix in s.upper + s.lower}
     spins |= {ix.spin is not None for ix in free}
     if len(spins) > 1:
         raise ValueError("indices with and without spin are mixed")
@@ -125,7 +126,13 @@ def einsum_code(
             if isinstance(s, (Delta, ElementaryBracket)):
                 raise ValueError(f"{type(s).__name__} {s} is not supported by code generation yet")
             _check_spaces(s.indices)
-            if s.name in integrals:
+            if s.aux:  # RI factor B^{Q}_{pq}: a plain argument B_OV[Q,i,a] (Step 20)
+                upper, lower, t_sign = _integral_block(Tensor(s.name, s.upper, s.lower, s.swap))
+                sign *= t_sign
+                arg = f"{s.name}_{_block(upper)}{_block(lower)}"
+                arguments.add(arg)
+                operands.append((s.aux + upper + lower, arg))
+            elif s.name in integrals:
                 template = integrals[s.name]
                 root = _LEADING_NAME.match(template)
                 if root is None:

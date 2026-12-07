@@ -659,8 +659,8 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 ## Step 19 (2026-12-03): "How to build an operator" (docs)
 - Spec + tests: `alqemi/tests/test_step19_building_operators.py` (23 checks, spec in
   its docstring). No library changes, no new public names.
-- The page climbs three levels: combine builders (Expr has +, - and negation only;
-  scale with coeff=), tensor_operator (default 1/n! per space and group), and by hand
+- The page climbs three levels: combine builders (Expr has +, -, negation and
+  `.scale(c)`), tensor_operator (default 1/n! per space and group), and by hand
   (Term/OpString/cre/ann). A checklist closes it.
 - Every equation the page prints is checked against the matrix oracle, and must
   appear on the page as a whole output line (a substring test let "-2 ..." pass for
@@ -670,6 +670,8 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - Validated on a throwaway prototype (page + cheatsheet drafted): all 23 pass, the
   Step 15 doctests pass, Sphinx -E -W is clean.
 - Implemented (after b6e701e); Step 15's GUIDE_PAGES updated with the user's approval.
+- Corrected with Step 20 (2026-12-07): the page and this summary first said Expr has
+  no multiplication by a number; `Expr.scale(c)` exists (the CCSD tutorials use it).
 
 ## Step 20 (2026-12-03): resolution of the identity (RI)
 - Spec + tests: `alqemi/tests/test_step20_ri.py` (27 checks, spec in its docstring).
@@ -689,9 +691,11 @@ possible: `excitation(n, virt="cd", occ="kl")` to choose the projection's free n
 - Not in this step (defaults; the user did not choose): RI intermediates (e.g.
   contracting B with T first) and a Psi4 DF tutorial. Candidates.
 - Adding Space.AUX changes Step 1's TestSpace.test_members ({GENERAL, OCC, VIRT}):
-  needs the user's approval with the implementation.
+  approved by the user (2026-12-07) and updated with the implementation.
 - Validated on a throwaway prototype: all 27 pass; planted bugs (exchange sign +,
   auxiliary axis last in generated code) are caught.
+- Implemented (after d377408), with the user's approval (2026-12-07). User guide:
+  a "Resolution of the identity" section in codegen.rst; cheatsheet row; api.rst.
 
 ## Planned: triples permutation operators
 P(i/jk) = 1 - P_ij - P_ik, P(ij/k) and products, for triples-level equations; add
@@ -732,6 +736,11 @@ Settled with the user (2026-11-24), from their hand-written UHF CC/CP code:
   PRIVATE scratchpad only; never committed. Any discrepancy is reported to the user.
 
 ## Candidates (not scheduled)
+- RI intermediates (from Step 20; the user: candidates, not now, 2026-12-07):
+  contract B with amplitudes first (e.g. X^{Q}_{ia} = sum_jb B^{Q}_{jb} t^{ab}_{ij}) so
+  the generated code avoids rebuilding four-index tensors.
+- A Psi4 density-fitting tutorial (from Step 20; same status): B^{Q}_{pq} from Psi4's
+  DF basis, the RI equations from resolution_of_identity, compared with DFOCC.
 - Step 17b, skipped by the user (2026-12-03): code generation for explicit two-sided
   blocks <mu|A|nu>. They hold deltas between bra and ket free indices (e.g. delta_il),
   which DeltaEvaluate cannot collapse (no sum) and einsum_code rejects. Would need

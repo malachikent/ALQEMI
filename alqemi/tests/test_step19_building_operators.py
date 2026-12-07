@@ -6,7 +6,7 @@ These tests DEFINE Step 19. Settled with the user (2026-12-03): a user guide pag
   docs/user_guide/building_operators.rst, title "How to build an operator", in the
   user guide toctree right after "hamiltonians". Its sections, in order:
     Combine the builders                    sums and differences of builders (Expr
-                                            has +, - and negation; scale with coeff=);
+                                            has +, -, negation and .scale(c));
                                             a shared IndexPool when terms are combined
                                             by hand.
     One tensor, one string: tensor_operator spaces, the default coefficient 1/n! per

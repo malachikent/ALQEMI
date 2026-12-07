@@ -27,8 +27,8 @@ from alqemi.core.operators import OpString
 from alqemi.core.tensor import Swap, Tensor
 
 # Textbook letters for dummies, then a numbered fallback (i1, a1, p1, ...).
-LETTERS = {Space.OCC: "ijklmno", Space.VIRT: "abcdefgh", Space.GENERAL: "pqrstuvw"}
-FALLBACK_PREFIX = {Space.OCC: "i", Space.VIRT: "a", Space.GENERAL: "p"}
+LETTERS = {Space.OCC: "ijklmno", Space.VIRT: "abcdefgh", Space.GENERAL: "pqrstuvw", Space.AUX: "QPRSTUVW"}
+FALLBACK_PREFIX = {Space.OCC: "i", Space.VIRT: "a", Space.GENERAL: "p", Space.AUX: "Q"}
 
 
 def simplify(x) -> Expr:
@@ -163,6 +163,9 @@ def _fingerprints(term: Term) -> Dict[Index, tuple]:
                 for ix in group:
                     if ix in where:
                         where[ix].append(("tensor", s.name, s.swap.value, len(s.upper), len(s.lower), side))
+            for ix in s.aux:
+                if ix in where:
+                    where[ix].append(("tensor", s.name, s.swap.value, len(s.upper), len(s.lower), "aux"))
     return {d: (d.space.value, _spin(d), tuple(sorted(occ))) for d, occ in where.items()}
 
 
@@ -207,7 +210,7 @@ def _canonical_tensor(t: Tensor, name: Namer) -> Optional[Tuple[tuple, int]]:
     if len(images[smallest]) > 1:
         return None  # e.g. X^{P}_{P} with an antisymmetric swap
     (sign,) = images[smallest]
-    return (t.name, t.swap.value, len(t.upper), len(t.lower), smallest), sign
+    return (t.name, t.swap.value, len(t.upper), len(t.lower), smallest, tuple(name(ix) for ix in t.aux)), sign
 
 
 def _parity(perm: Sequence[int]) -> int:

@@ -5,7 +5,7 @@ from typing import Dict, Iterable, Set
 
 from alqemi.core.indices import Index, Space
 
-_PREFIX = {Space.GENERAL: "p", Space.OCC: "i", Space.VIRT: "a"}
+_PREFIX = {Space.GENERAL: "p", Space.OCC: "i", Space.VIRT: "a", Space.AUX: "Q"}
 
 
 class IndexPool:

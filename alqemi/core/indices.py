@@ -12,16 +12,19 @@ class Space(Enum):
     GENERAL = "general"
     OCC = "occ"
     VIRT = "virt"
+    AUX = "aux"  # auxiliary (RI) basis: never an orbital, never on an operator
 
     def overlaps(self, other: Space) -> bool:
         """Whether an index in this space can coincide with one in ``other``."""
+        if Space.AUX in (self, other):
+            return self is other
         if self is Space.GENERAL or other is Space.GENERAL:
             return True
         return self is other
 
     def contains(self, other: Space) -> bool:
         """Whether every index in ``other`` can also be an index in this space."""
-        return self is Space.GENERAL or self is other
+        return self is other or (self is Space.GENERAL and other is not Space.AUX)
 
 
 class Spin(Enum):
